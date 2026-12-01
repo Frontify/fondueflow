@@ -387,6 +387,60 @@ body.ff-submenu-open {
     color: var(--color-core-black);
 }
 
+/* Sliding hover highlight: one shared background per menu list that moves between items
+ * (added by navbar.js). The items' own hover background is turned off where it is active. */
+.ff-hover-indicator {
+    display: none;
+}
+
+@media (min-width: 992px) {
+    .ff-submenu-grid-links.has-hover-indicator {
+        position: relative;
+    }
+
+    .ff-submenu-grid-links.has-hover-indicator .test-panel-nav-link {
+        position: relative;
+        z-index: 1;
+    }
+
+    .ff-submenu-grid-links.has-hover-indicator .test-panel-nav-link:hover {
+        background-color: transparent;
+    }
+
+    .ff-hover-indicator {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 0;
+        border-radius: 0.5rem;
+        background-color: var(--color-grey-25);
+        opacity: 0;
+        pointer-events: none;
+        will-change: transform;
+        transition:
+            transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+            width 300ms cubic-bezier(0.22, 1, 0.36, 1),
+            height 300ms cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 150ms ease;
+    }
+
+    .ff-hover-indicator.is-visible {
+        opacity: 1;
+    }
+
+    /* Appearing: jump into place and only fade in. */
+    .ff-hover-indicator.is-jumping {
+        transition: opacity 150ms ease;
+    }
+}
+
+@media (min-width: 992px) and (prefers-reduced-motion: reduce) {
+    .ff-hover-indicator {
+        transition: opacity 150ms ease;
+    }
+}
+
 /* The hover background sits on .test-panel-nav-link (0.5rem padding), so the link's
  * margin above made the bottom padding 1rem on hover. Keep top and bottom equal. */
 .ff-submenu-grid .test-panel-nav-link-wrapper {
