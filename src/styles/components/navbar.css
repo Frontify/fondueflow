@@ -203,6 +203,20 @@ body.ff-submenu-open {
 @media (min-width: 992px) {
     .ff-submenu {
         background: var(--color-core-white);
+        padding: 1.5rem;
+    }
+
+    /* Customers panel (split content): the row was 100% wide with a negative left margin,
+     * which shifted it left and left extra space on the right. The media column has no
+     * right padding, so the row should end flush with the container's content edge. */
+    .ff-submenu .text-panel-link-split-content .row {
+        width: auto;
+        margin-right: 0;
+    }
+
+    /* Remove the inline baseline gap under menu videos so the bottom spacing matches. */
+    .ff-submenu video {
+        display: block;
     }
 }
 
@@ -273,6 +287,15 @@ body.ff-submenu-open {
 /* Fade the menu list item hover background in and out. */
 .ff-submenu-grid .test-panel-nav-link {
     transition: background-color 150ms ease;
+}
+
+/* Description text turns core-black on hover. */
+.ff-submenu-grid .test-panel-nav-link-description {
+    transition: color 150ms ease;
+}
+
+.ff-submenu-grid .test-panel-nav-link:hover .test-panel-nav-link-description {
+    color: var(--color-core-black);
 }
 
 /* The hover background sits on .test-panel-nav-link (0.5rem padding), so the link's
