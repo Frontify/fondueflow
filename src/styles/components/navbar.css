@@ -621,6 +621,8 @@ body.ff-submenu-open {
         color: var(--color-charcoal);
         font-size: 0.875rem;
         font-weight: 500;
+        /* Line box = font size, so the 0.5rem padding reads the same on all four sides. */
+        line-height: 1;
         transition: background-color 150ms ease;
     }
 
