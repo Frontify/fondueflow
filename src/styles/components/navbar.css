@@ -304,6 +304,20 @@ body.ff-submenu-open {
     text-decoration: none;
 }
 
+/* Featured card title: one line, cut with an ellipsis. */
+.ff-submenu .test-panel-link-featured-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Let the menu columns and the Featured card content shrink below their content width,
+ * so the one-line title gets an ellipsis instead of stretching the Featured column. */
+.ff-submenu-grid > *,
+.ff-submenu .test-panel-link-featured-content-wrapper {
+    min-width: 0;
+}
+
 /* Featured card description: three lines max, cut with an ellipsis. */
 .ff-submenu .test-panel-link-featured-text {
     display: -webkit-box;
