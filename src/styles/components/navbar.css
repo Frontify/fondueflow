@@ -219,13 +219,13 @@ body.ff-submenu-open {
         display: block;
     }
 
-    /* r-sm radius on the Customers media (Success Stories / Built With Frontify)
+    /* r-md radius on the Customers media (Success Stories / Built With Frontify)
      * and on the Featured card in the other panels. */
     .ff-submenu [data-panel-content] .multimedia-wrapper-v,
     .ff-submenu [data-panel-content] .multimedia-wrapper-v img,
     .ff-submenu [data-panel-content] .multimedia-wrapper-v video,
     .ff-submenu .test-panel-link-featured-panel {
-        border-radius: 0.25rem;
+        border-radius: 0.5rem;
     }
 
     .ff-submenu [data-panel-content] .multimedia-wrapper-v {
