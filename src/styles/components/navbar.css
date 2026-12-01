@@ -630,6 +630,10 @@ body.ff-submenu-open {
     .ff-navbar-cta .w-locales-list .w-dropdown-list {
         top: calc(100% + 1.25rem);
         margin-top: 0;
+        /* Anchor the dropdown to the selector's left edge and give it a fixed width. */
+        left: 0;
+        right: auto;
+        width: 12rem;
     }
 
     /* Invisible bridge over the gap between the toggle and the dropdown,
