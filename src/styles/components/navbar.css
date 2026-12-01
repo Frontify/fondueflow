@@ -345,7 +345,7 @@ body.ff-submenu-open {
 }
 
 .ff-submenu .test-panel-nav-link-tag-text {
-    line-height: 1;
+    line-height: 1.3;
 }
 
 /* Vertical gap between the menu list items. */
