@@ -1,6 +1,7 @@
 :root {
     --color-white: #fff;
     --color-core-white: #f0f0eb;
+    --color-grey-25: #e1e1db;
     --color-charcoal: #111110;
     --color-violet: #b60ae3;
     --color-core-black: var(--color-charcoal);

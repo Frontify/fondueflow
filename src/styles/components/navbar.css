@@ -71,6 +71,18 @@ body.ff-submenu-open {
     background: #fff;
 }
 
+@media (min-width: 992px) {
+    .ff-navbar-content {
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+    }
+
+    /* Navbar and menu share the core-white background while a menu is open. */
+    .ff-navbar-content.ff-navbar-content--open {
+        background: var(--color-core-white);
+    }
+}
+
 .ff-navbar-nav {
     display: flex;
     align-items: center;
@@ -145,6 +157,21 @@ body.ff-submenu-open {
     background-color: #f0f0eb;
 }
 
+/* While a menu is open the navbar is core-white, so hover/active states use grey-25. */
+@media (min-width: 992px) {
+    .ff-navbar-content--open .ff-navbar-trigger:hover,
+    .ff-navbar-content--open .ff-navbar-trigger.is-active,
+    .ff-navbar-content--open .ff-navbar-cta-link:hover,
+    .ff-navbar-content--open .ff-navbar-cta-link.is-active {
+        background-color: var(--color-grey-25);
+    }
+}
+
+/* Login CTA uses a transparent background instead of the light button's white (hover unchanged). */
+#loginCTA .button-v:not(:hover) {
+    background-color: transparent;
+}
+
 @media (max-width: 991px) {
     .ff-navbar-nav .ff-navbar-trigger {
         display: none;
@@ -166,6 +193,12 @@ body.ff-submenu-open {
     visibility: hidden;
     pointer-events: none;
     transition: opacity 320ms ease, visibility 320ms ease;
+}
+
+@media (min-width: 992px) {
+    .ff-submenu {
+        background: var(--color-core-white);
+    }
 }
 
 .ff-submenu.is-open {
@@ -223,6 +256,12 @@ body.ff-submenu-open {
     margin-bottom: 0.5rem;
     color: var(--color-charcoal);
     text-decoration: none;
+}
+
+/* The hover background sits on .test-panel-nav-link (0.5rem padding), so the link's
+ * margin above made the bottom padding 1rem on hover. Keep top and bottom equal. */
+.ff-submenu-grid .test-panel-nav-link-wrapper {
+    margin-bottom: 0;
 }
 
 @media (max-width: 991px) {
@@ -487,6 +526,24 @@ body.ff-submenu-open {
 
 .w-locales-list.is-active .w-dropdown-list {
     display: block;
+}
+
+@media (min-width: 992px) {
+    /* Match the language dropdown to the other open menus. */
+    .ff-navbar-cta .w-locales-items {
+        background-color: var(--color-core-white);
+    }
+
+    /* Invisible bridge over the gap between the toggle and the dropdown,
+     * so the menu doesn't close (mouseleave) while the cursor crosses it. */
+    .w-locales-list .w-dropdown-list::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 100%;
+        height: 1.75rem;
+    }
 }
 
 @media (max-width: 991px) {

@@ -518,6 +518,18 @@ export const initNavbar = () => {
             }
         });
 
+        // Close the locale menu when the cursor leaves it on desktop,
+        // matching the behaviour of the other navbar menus.
+        menu.addEventListener('mouseleave', () => {
+            // Only use hover behaviour on desktop.
+            if (!isDesktop()) return;
+
+            // Close the menu if it is open.
+            if (menu.classList.contains('is-active')) {
+                closeLocaleMenus();
+            }
+        });
+
         // Toggle the locale menu when its toggle is clicked.
         toggle.addEventListener('click', (event) => {
             // Prevent the default dropdown behaviour.
@@ -590,8 +602,9 @@ export const initNavbar = () => {
         // Check whether the click happened inside a locale menu.
         const clickedLocaleMenu = event.target.closest('.w-locales-list');
 
-        // Close locale menus when clicking outside them.
-        if (!clickedLocaleMenu) {
+        // On mobile/tablet (no hover), close locale menus when clicking outside them.
+        // On desktop they close on mouseleave instead.
+        if (!isDesktop() && !clickedLocaleMenu) {
             closeLocaleMenus();
         }
 
