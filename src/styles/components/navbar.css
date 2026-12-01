@@ -333,6 +333,11 @@ body.ff-submenu-open {
     overflow: hidden;
 }
 
+/* No extra space below the Featured card text (the link wrapping it had an 8px bottom margin). */
+.ff-submenu .test-panel-link-featured-content-wrapper .link-block-9 {
+    margin-bottom: 0;
+}
+
 /* Vertical gap between the menu list items. */
 .ff-submenu .test-panel-links-grid-left-col,
 .ff-submenu .test-panel-links-grid-right-col {
