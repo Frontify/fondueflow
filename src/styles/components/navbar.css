@@ -338,6 +338,11 @@ body.ff-submenu-open {
     margin-bottom: 0;
 }
 
+/* Description under the large heading in the menu's left column. */
+.ff-submenu .test-panel-text-block-text {
+    line-height: 1.3;
+}
+
 /* "New" tag next to menu list item titles. The text inherited the title's fixed 23.4px
  * line-height, which made the tag as tall as the title row; size it to its own font instead. */
 .ff-submenu .test-panel-nav-link-tag {
