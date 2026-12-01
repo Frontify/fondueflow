@@ -32,6 +32,29 @@ export const initNavbar = () => {
     // Track whether page scrolling is currently locked.
     let isPageScrollLocked = false;
 
+    // Delay before a desktop menu closes after the cursor leaves it (submenu and language menu).
+    const hoverCloseDelay = 500;
+
+    // Store the pending hover-close timeout.
+    let hoverCloseTimer = null;
+
+    // Cancel a pending hover close (e.g. the cursor came back or another menu opened).
+    const cancelHoverClose = () => {
+        if (hoverCloseTimer) {
+            window.clearTimeout(hoverCloseTimer);
+            hoverCloseTimer = null;
+        }
+    };
+
+    // Run a close callback after the hover-close delay, replacing any pending one.
+    const scheduleHoverClose = (close) => {
+        cancelHoverClose();
+        hoverCloseTimer = window.setTimeout(() => {
+            hoverCloseTimer = null;
+            close();
+        }, hoverCloseDelay);
+    };
+
     // Stop running the function if the submenu element does not exist.
     if (!submenu) return;
 
@@ -201,6 +224,9 @@ export const initNavbar = () => {
         // Do nothing if no menu was provided.
         if (!menu) return;
 
+        // Cancel a pending hover close.
+        cancelHoverClose();
+
         // Check whether the locale menu is inside the mobile submenu area.
         const isInsideMobileSubmenu = Boolean(menu.closest('.ff-submenu-bottom-menu'));
 
@@ -256,9 +282,9 @@ export const initNavbar = () => {
         // Get the element the mouse moved into.
         const nextElement = event.relatedTarget;
 
-        // Close the menu if the mouse did not move into another element.
+        // Close the menu (after the delay) if the mouse did not move into another element.
         if (!nextElement) {
-            closeMenu();
+            scheduleHoverClose(closeMenu);
             return;
         }
 
@@ -273,7 +299,7 @@ export const initNavbar = () => {
 
         // Close the menu if the mouse moved outside all allowed navbar areas.
         if (!movedInsideSubmenu && !movedToTrigger && !movedToLocaleMenu) {
-            closeMenu();
+            scheduleHoverClose(closeMenu);
         }
     };
 
@@ -347,6 +373,9 @@ export const initNavbar = () => {
     const openPanel = (panelName) => {
         // Stop if no panel name was provided.
         if (!panelName) return null;
+
+        // Cancel a pending hover close.
+        cancelHoverClose();
 
         // Clear any pending close timer.
         if (closeMenuTimer) {
@@ -524,9 +553,9 @@ export const initNavbar = () => {
             // Only use hover behaviour on desktop.
             if (!isDesktop()) return;
 
-            // Close the menu if it is open.
+            // Close the menu (after the delay) if it is open.
             if (menu.classList.contains('is-active')) {
-                closeLocaleMenus();
+                scheduleHoverClose(closeLocaleMenus);
             }
         });
 
@@ -551,6 +580,11 @@ export const initNavbar = () => {
 
     // Close the submenu when the mouse leaves it on desktop.
     submenu.addEventListener('mouseleave', closeSubmenuOnMouseLeave);
+
+    // Keep the submenu open if the cursor comes back before the close delay ends.
+    submenu.addEventListener('mouseenter', () => {
+        if (isDesktop() && isMainSubmenuOpen()) cancelHoverClose();
+    });
 
     // Handle clicks inside the submenu.
     submenu.addEventListener('click', (event) => {
