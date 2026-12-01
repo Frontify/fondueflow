@@ -297,6 +297,15 @@ body.ff-submenu-open {
     text-decoration: none;
 }
 
+/* Featured card description: three lines max, cut with an ellipsis. */
+.ff-submenu .test-panel-link-featured-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+}
+
 /* Fade the menu list item hover background in and out. */
 .ff-submenu-grid .test-panel-nav-link {
     transition: background-color 150ms ease;
