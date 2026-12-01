@@ -338,6 +338,11 @@ body.ff-submenu-open {
     margin-bottom: 0;
 }
 
+/* Gap between the large heading and its description in the menu's left column. */
+.ff-submenu .div-block-136 {
+    row-gap: 0.5rem;
+}
+
 /* Description under the large heading in the menu's left column. */
 .ff-submenu .test-panel-text-block-text {
     line-height: 1.3;
