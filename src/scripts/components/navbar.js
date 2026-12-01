@@ -431,7 +431,7 @@ export const initNavbar = () => {
 
     // Menu switch animation: the submenu resizes to the new panel while the old panel
     // slides out and the new one slides in from the direction of travel.
-    const menuSwitchDuration = 300;
+    const menuSwitchDuration = 400;
     const menuSwitchEasing = 'cubic-bezier(0.22, 1, 0.36, 1)';
     const menuSwitchOffset = 24;
     let menuSwitchCleanup = null;
