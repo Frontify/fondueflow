@@ -73,8 +73,7 @@ body.ff-submenu-open {
 
 @media (min-width: 992px) {
     .ff-navbar-content {
-        padding-top: 0.5rem;
-        padding-bottom: 0.5rem;
+        padding: 0.5rem;
     }
 
     /* Navbar and menu share the core-white background while a menu is open. */
