@@ -231,6 +231,13 @@ body.ff-submenu-open {
     .ff-submenu [data-panel-content] .multimedia-wrapper-v {
         overflow: hidden;
     }
+
+    /* r-sm radius on the image inside the Featured card. */
+    .ff-submenu .test-panel-link-featured-panel .multimedia-wrapper-v,
+    .ff-submenu .test-panel-link-featured-panel .multimedia-wrapper-v img,
+    .ff-submenu .test-panel-link-featured-panel .multimedia-wrapper-v video {
+        border-radius: 0.25rem;
+    }
 }
 
 .ff-submenu.is-open {
