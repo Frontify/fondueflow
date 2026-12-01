@@ -32,6 +32,9 @@ export const initNavbar = () => {
     // Track whether page scrolling is currently locked.
     let isPageScrollLocked = false;
 
+    // Callbacks that put each panel's inner switcher back on its first item.
+    const panelSwitcherResets = [];
+
     // Delay before a desktop menu closes after the cursor leaves it (submenu and language menu).
     const hoverCloseDelay = 250;
 
@@ -184,6 +187,9 @@ export const initNavbar = () => {
 
         // Remove the burger open class if the burger button exists.
         burger?.classList.remove('is-open');
+
+        // Put every inner panel switcher back on its first item.
+        panelSwitcherResets.forEach((reset) => reset());
     };
 
     // Close the main submenu.
@@ -203,6 +209,11 @@ export const initNavbar = () => {
 
         // Remove the class that visually opens the submenu.
         submenu.classList.remove('is-open');
+
+        // Drop keyboard/click focus from any item inside the closing submenu.
+        if (submenu.contains(document.activeElement)) {
+            document.activeElement.blur();
+        }
 
         // Clear the desktop triggers' active state now, like the language selector does,
         // rather than after the panel's fade-out.
@@ -368,6 +379,9 @@ export const initNavbar = () => {
 
         // Activate the first switch link's panel by default.
         activatePanel(switchLinks[0].dataset.panelSwitch);
+
+        // Return to the first item whenever the menu is reset (closed or reopened).
+        panelSwitcherResets.push(() => activatePanel(switchLinks[0].dataset.panelSwitch));
 
         // Mark this panel as initialized to prevent duplicate listeners later.
         scope.dataset.panelSwitchersInitialized = 'true';
