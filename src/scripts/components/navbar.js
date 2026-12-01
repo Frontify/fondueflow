@@ -33,7 +33,7 @@ export const initNavbar = () => {
     let isPageScrollLocked = false;
 
     // Delay before a desktop menu closes after the cursor leaves it (submenu and language menu).
-    const hoverCloseDelay = 300;
+    const hoverCloseDelay = 250;
 
     // Store the pending hover-close timeout.
     let hoverCloseTimer = null;
