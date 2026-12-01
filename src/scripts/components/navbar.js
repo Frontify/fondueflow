@@ -684,6 +684,23 @@ export const initNavbar = () => {
         if (isDesktop() && isMainSubmenuOpen()) cancelHoverClose();
     });
 
+    // Close open menus (after the same delay) when the cursor leaves the page window,
+    // e.g. moving from a navbar item up to the browser tabs or address bar.
+    document.addEventListener('mouseout', (event) => {
+        // Only when the pointer left the window, not when it moved between elements.
+        if (event.relatedTarget || !isDesktop()) return;
+
+        const hasOpenLocaleMenu = localeMenus.some((menu) =>
+            menu.classList.contains('is-active')
+        );
+
+        if (isMainSubmenuOpen()) {
+            scheduleHoverClose(closeMenu);
+        } else if (hasOpenLocaleMenu) {
+            scheduleHoverClose(closeLocaleMenus);
+        }
+    });
+
     // Handle clicks inside the submenu.
     submenu.addEventListener('click', (event) => {
         // Check whether the clicked item is a mobile submenu trigger.
