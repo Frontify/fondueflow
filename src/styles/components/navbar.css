@@ -327,6 +327,12 @@ body.ff-submenu-open {
     overflow: hidden;
 }
 
+/* Vertical gap between the menu list items. */
+.ff-submenu .test-panel-links-grid-left-col,
+.ff-submenu .test-panel-links-grid-right-col {
+    row-gap: 0.5rem;
+}
+
 /* Fade the menu list item hover background in and out. */
 .ff-submenu-grid .test-panel-nav-link {
     transition: background-color 150ms ease;
