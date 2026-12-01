@@ -218,6 +218,19 @@ body.ff-submenu-open {
     .ff-submenu video {
         display: block;
     }
+
+    /* r-sm radius on the Customers media (Success Stories / Built With Frontify)
+     * and on the Featured card in the other panels. */
+    .ff-submenu [data-panel-content] .multimedia-wrapper-v,
+    .ff-submenu [data-panel-content] .multimedia-wrapper-v img,
+    .ff-submenu [data-panel-content] .multimedia-wrapper-v video,
+    .ff-submenu .test-panel-link-featured-panel {
+        border-radius: 0.25rem;
+    }
+
+    .ff-submenu [data-panel-content] .multimedia-wrapper-v {
+        overflow: hidden;
+    }
 }
 
 .ff-submenu.is-open {
@@ -460,6 +473,12 @@ body.ff-submenu-open {
     cursor: pointer;
 }
 
+/* Fade the Success Stories / Built With Frontify hover state (opacity) over 150ms. */
+[data-panel-switch] .test-panel-nav-link-large-title,
+[data-panel-switch] .test-panel-nav-link-large-description {
+    transition: opacity 150ms ease;
+}
+
 [data-panel-switch].is-active .test-panel-nav-link-large-title,
 [data-panel-switch].is-active .test-panel-nav-link-large-description {
     opacity: 1;
@@ -576,14 +595,15 @@ body.ff-submenu-open {
         gap: 0.5rem;
     }
 
-    /* Same type, spacing and hover shape as the menu list items (.test-panel-nav-link).
-     * Full width so labels line up on the left and the hover background spans the row. */
+    /* Same type as the navbar items; spacing and hover shape as the menu list items
+     * (.test-panel-nav-link). Full width so labels line up on the left and the hover
+     * background spans the row. */
     .ff-navbar-cta .w-locales-item a {
         display: block;
         padding: 0.5rem;
         border-radius: 0.5rem;
         color: var(--color-charcoal);
-        font-size: var(--primitive-font-size--f-20px, 1.25rem);
+        font-size: 0.875rem;
         font-weight: 500;
         transition: background-color 150ms ease;
     }
