@@ -363,7 +363,7 @@ body.ff-submenu-open {
 /* Vertical gap between the menu list items. */
 .ff-submenu .test-panel-links-grid-left-col,
 .ff-submenu .test-panel-links-grid-right-col {
-    row-gap: 0.75rem;
+    row-gap: 0.5rem;
 }
 
 /* No extra space below the CTAs in the menu's left column, so they sit on the bottom edge. */
@@ -378,6 +378,8 @@ body.ff-submenu-open {
 
 /* Description text turns core-black on hover. */
 .ff-submenu-grid .test-panel-nav-link-description {
+    /* 0.25rem below the title (the wrapper is display: block, so its gap doesn't apply). */
+    margin-top: 0.25rem;
     transition: color 150ms ease;
 }
 
