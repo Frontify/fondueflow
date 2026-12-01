@@ -35,9 +35,6 @@ export const initNavbar = () => {
     // Callbacks that put each panel's inner switcher back on its first item.
     const panelSwitcherResets = [];
 
-    // Callbacks that hide each menu's sliding hover highlight.
-    const hoverIndicatorResets = [];
-
     // Delay before a desktop menu closes after the cursor leaves it (submenu and language menu).
     const hoverCloseDelay = 250;
 
@@ -193,73 +190,6 @@ export const initNavbar = () => {
 
         // Put every inner panel switcher back on its first item.
         panelSwitcherResets.forEach((reset) => reset());
-
-        // Hide every sliding hover highlight.
-        hoverIndicatorResets.forEach((reset) => reset());
-    };
-
-    // Add one shared highlight per menu list that slides between the hovered items
-    // (instead of each item fading its own background).
-    const initHoverIndicators = () => {
-        submenu.querySelectorAll('.ff-submenu-grid-links').forEach((container) => {
-            // Get the list items in this menu.
-            const items = [...container.querySelectorAll('.test-panel-nav-link')];
-
-            // Stop if there are no list items.
-            if (!items.length) return;
-
-            // Create the highlight behind the items.
-            const indicator = document.createElement('div');
-            indicator.className = 'ff-hover-indicator';
-            indicator.setAttribute('aria-hidden', 'true');
-            container.prepend(indicator);
-
-            // Let the CSS turn off the items' own hover background.
-            container.classList.add('has-hover-indicator');
-
-            // Move and resize the highlight to cover an item.
-            const moveTo = (item) => {
-                // Only on desktop, where the highlight is shown.
-                if (!isDesktop()) return;
-
-                const containerRect = container.getBoundingClientRect();
-                const itemRect = item.getBoundingClientRect();
-                const isHidden = !indicator.classList.contains('is-visible');
-
-                // When appearing, jump into place and only fade in (no slide from the last spot).
-                if (isHidden) indicator.classList.add('is-jumping');
-
-                indicator.style.width = `${itemRect.width}px`;
-                indicator.style.height = `${itemRect.height}px`;
-                indicator.style.transform = `translate(${itemRect.left - containerRect.left}px, ${itemRect.top - containerRect.top}px)`;
-
-                if (isHidden) {
-                    // Apply the new position before re-enabling the slide transition.
-                    void indicator.offsetWidth;
-                    indicator.classList.remove('is-jumping');
-                }
-
-                indicator.classList.add('is-visible');
-            };
-
-            // Fade the highlight out.
-            const hide = () => indicator.classList.remove('is-visible');
-
-            // Follow the pointer and keyboard focus between items.
-            items.forEach((item) => {
-                item.addEventListener('mouseenter', () => moveTo(item));
-                item.addEventListener('focusin', () => moveTo(item));
-            });
-
-            // Fade out when the pointer or focus leaves the list.
-            container.addEventListener('mouseleave', hide);
-            container.addEventListener('focusout', (event) => {
-                if (!container.contains(event.relatedTarget)) hide();
-            });
-
-            // Also hide it when the menu is reset.
-            hoverIndicatorResets.push(hide);
-        });
     };
 
     // Close the main submenu.
@@ -668,9 +598,6 @@ export const initNavbar = () => {
 
     // Close the submenu when the mouse leaves it on desktop.
     submenu.addEventListener('mouseleave', closeSubmenuOnMouseLeave);
-
-    // Set up the sliding hover highlight in the menu lists.
-    initHoverIndicators();
 
     // Keep the submenu open if the cursor comes back before the close delay ends.
     submenu.addEventListener('mouseenter', () => {
