@@ -635,10 +635,10 @@ body.ff-submenu-open {
 }
 
 @media (min-width: 992px) {
-    /* Match the language dropdown to the other open menus. */
+    /* Language dropdown: core-white like the other open menus, with a tighter 0.5rem inset. */
     .ff-navbar-cta .w-locales-items {
         background-color: var(--color-core-white);
-        padding: 1.5rem;
+        padding: 0.5rem;
         gap: 0.5rem;
     }
 
