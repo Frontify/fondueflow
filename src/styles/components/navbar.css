@@ -172,6 +172,13 @@ body.ff-submenu-open {
     background-color: transparent;
 }
 
+/* Login and Demo sit 0.5rem apart, like the CTA pairs in the menu (the rest of the row keeps 0.8rem). */
+@media (min-width: 992px) {
+    .ff-navbar-cta #loginCTA + * {
+        margin-left: -0.3rem;
+    }
+}
+
 /* Secondary (light) CTAs inside the menu also use a transparent background (hover unchanged). */
 .ff-submenu [data-wf--button-2-0--type="light"]:not(:hover) {
     background-color: transparent;
