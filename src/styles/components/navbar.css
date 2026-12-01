@@ -338,6 +338,11 @@ body.ff-submenu-open {
     margin-bottom: 0;
 }
 
+/* "New" tag next to menu list item titles. */
+.ff-submenu .test-panel-nav-link-tag {
+    padding: 2px 6px;
+}
+
 /* Vertical gap between the menu list items. */
 .ff-submenu .test-panel-links-grid-left-col,
 .ff-submenu .test-panel-links-grid-right-col {
