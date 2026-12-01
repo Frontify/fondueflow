@@ -204,6 +204,10 @@ export const initNavbar = () => {
         // Remove the class that visually opens the submenu.
         submenu.classList.remove('is-open');
 
+        // Clear the desktop triggers' active state now, like the language selector does,
+        // rather than after the panel's fade-out.
+        setExpandedState(triggers, false);
+
         // Refresh the body overlay and scroll-lock state.
         updateBodyOverlayState();
 
