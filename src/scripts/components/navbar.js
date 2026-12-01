@@ -429,8 +429,83 @@ export const initNavbar = () => {
         return panel;
     };
 
+    // Menu switch animation: the submenu resizes to the new panel while the old panel
+    // slides out and the new one slides in from the direction of travel.
+    const menuSwitchDuration = 300;
+    const menuSwitchEasing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    const menuSwitchOffset = 24;
+    let menuSwitchCleanup = null;
+
+    // Position of a menu in the navbar, used for the slide direction.
+    const getMenuIndex = (panel) =>
+        triggers.findIndex((item) => item.dataset.menu === panel.dataset.panel);
+
+    const animateMenuSwitch = (fromPanel, toPanel, fromHeight) => {
+        // Finish any switch still in progress before starting a new one.
+        menuSwitchCleanup?.();
+
+        // Respect reduced-motion preferences.
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        // Slide left-to-right when moving right in the navbar, and the reverse.
+        const direction = getMenuIndex(toPanel) > getMenuIndex(fromPanel) ? 1 : -1;
+
+        // Keep the old panel visible on top of the new one while it leaves.
+        fromPanel.classList.add('is-leaving');
+        Object.assign(fromPanel.style, {
+            top: `${toPanel.offsetTop}px`,
+            left: `${toPanel.offsetLeft}px`,
+            width: `${toPanel.offsetWidth}px`,
+        });
+
+        const timing = { duration: menuSwitchDuration, easing: menuSwitchEasing };
+
+        const animations = [
+            // Resize the submenu from the old panel's height to the new one's.
+            submenu.animate(
+                [{ height: `${fromHeight}px` }, { height: `${submenu.offsetHeight}px` }],
+                timing
+            ),
+            // Slide and fade the old panel out.
+            fromPanel.animate(
+                [
+                    { opacity: 1, transform: 'translateX(0)' },
+                    { opacity: 0, transform: `translateX(${-direction * menuSwitchOffset}px)` },
+                ],
+                { ...timing, duration: menuSwitchDuration * 0.6, fill: 'forwards' }
+            ),
+            // Slide and fade the new panel in.
+            toPanel.animate(
+                [
+                    { opacity: 0, transform: `translateX(${direction * menuSwitchOffset}px)` },
+                    { opacity: 1, transform: 'translateX(0)' },
+                ],
+                timing
+            ),
+        ];
+
+        const cleanup = () => {
+            animations.forEach((animation) => animation.cancel());
+            fromPanel.classList.remove('is-leaving');
+            fromPanel.style.top = '';
+            fromPanel.style.left = '';
+            fromPanel.style.width = '';
+            if (menuSwitchCleanup === cleanup) menuSwitchCleanup = null;
+        };
+
+        menuSwitchCleanup = cleanup;
+        Promise.all(animations.map((animation) => animation.finished))
+            .then(cleanup)
+            .catch(() => {});
+    };
+
     // Open a desktop menu from a navbar trigger.
     const openMenu = (menuName, trigger) => {
+        // Remember what was showing, to animate the switch to the new menu.
+        const wasOpen = isMainSubmenuOpen();
+        const previousPanel = panels.find((item) => item.classList.contains('is-active'));
+        const previousHeight = submenu.offsetHeight;
+
         // Reset the current active navbar state.
         resetPanelsAndTriggers();
 
@@ -439,6 +514,11 @@ export const initNavbar = () => {
 
         // Stop if the requested panel could not be opened.
         if (!panel) return;
+
+        // Animate when moving from one open menu to another on desktop.
+        if (wasOpen && previousPanel && previousPanel !== panel && isDesktop()) {
+            animateMenuSwitch(previousPanel, panel, previousHeight);
+        }
 
         // Mark the trigger as expanded for accessibility.
         trigger.setAttribute('aria-expanded', 'true');

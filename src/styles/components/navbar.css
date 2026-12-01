@@ -283,6 +283,14 @@ body.ff-submenu-open {
     display: block;
 }
 
+/* Outgoing panel while switching menus: kept visible on top of the incoming one
+ * (navbar.js sets its position and animates it out). */
+.ff-submenu-panel.is-leaving {
+    display: block;
+    position: absolute;
+    pointer-events: none;
+}
+
 .ff-submenu-grid {
     display: grid;
     grid-template-columns: 1fr 2fr 1fr;
