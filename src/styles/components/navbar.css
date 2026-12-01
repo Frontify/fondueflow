@@ -340,6 +340,11 @@ body.ff-submenu-open {
     row-gap: 0.5rem;
 }
 
+/* No extra space below the CTAs in the menu's left column, so they sit on the bottom edge. */
+.ff-submenu-grid .div-block-120 .button-v {
+    margin-bottom: 0;
+}
+
 /* Fade the menu list item hover background in and out. */
 .ff-submenu-grid .test-panel-nav-link {
     transition: background-color 150ms ease;
