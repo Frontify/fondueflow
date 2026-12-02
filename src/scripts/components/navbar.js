@@ -348,22 +348,11 @@ export const initNavbar = () => {
                 // Check whether this content panel matches the requested panel.
                 const isActive = panel.dataset.panelContent === panelName;
 
-                // Remember whether it was already showing.
-                const wasActive = panel.classList.contains('is-active');
-
                 // Show the matching panel and hide the others.
                 panel.style.display = isActive ? 'block' : 'none';
 
                 // Add or remove the active class based on whether this panel matches.
                 panel.classList.toggle('is-active', isActive);
-
-                // Fade in content (e.g. Success stories / Built with Frontify media) as it switches in.
-                if (isActive && !wasActive) {
-                    panel.animate([{ opacity: 0 }, { opacity: 1 }], {
-                        duration: 150,
-                        easing: 'ease',
-                    });
-                }
             });
         };
 
