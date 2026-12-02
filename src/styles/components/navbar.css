@@ -198,6 +198,16 @@ body.ff-submenu-open {
     border-color: var(--color-core-white);
 }
 
+/* Primary (dark) CTAs in the same state invert: core-white background with a core-black label. */
+:is([data-theme='dark'], [data-theme='patterned'])
+    .ff-navbar-content:not(.ff-navbar-content--open)
+    .ff-navbar-cta [data-wf--button-2-0--type="dark"]:not(:hover) {
+    background-color: var(--color-core-white);
+    border-color: var(--color-core-white);
+    /* !important to beat the global white label on dark buttons further down. */
+    color: var(--color-core-black) !important;
+}
+
 /* Secondary (light) CTAs inside the menu also use a transparent background (hover unchanged). */
 .ff-submenu [data-wf--button-2-0--type="light"]:not(:hover) {
     background-color: transparent;
