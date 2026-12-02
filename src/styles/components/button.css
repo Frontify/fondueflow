@@ -64,3 +64,13 @@
     color: var(--color-core-white);
     border: 1px solid var(--color-marker-purple);
 }
+
+/*
+ * Webflow Button 2.0 (dark and light types): the hovered border uses marker-purple so it
+ * matches the hover background, instead of core-black (set by the dark-theme page CSS)
+ * or transparent. The theme-scoped selector outranks that page CSS.
+ */
+.button-v[data-wf--button-2-0--type]:hover,
+:is([data-theme='dark'], [data-theme='patterned']) .button-v[data-wf--button-2-0--type]:hover {
+    border-color: var(--color-marker-purple);
+}
