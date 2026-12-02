@@ -332,8 +332,24 @@ export const initNavbar = () => {
         // Stop if the panel does not contain switch links or content panels.
         if (!switchLinks.length || !contentPanels.length) return;
 
-        // Activate the matching inner content panel.
-        const activatePanel = (panelName) => {
+        // Undo a crossfade still in progress.
+        let crossfadeCleanup = null;
+
+        // Activate the matching inner content panel. With `crossfade`, the outgoing content
+        // stays on top of the incoming one and fades out (150ms), so nothing goes blank.
+        const activatePanel = (panelName, crossfade = false) => {
+            // Finish any crossfade still running.
+            crossfadeCleanup?.();
+
+            // The content currently showing, if it is about to be replaced.
+            const outgoing = crossfade
+                ? contentPanels.find(
+                    (panel) =>
+                        panel.classList.contains('is-active') &&
+                        panel.dataset.panelContent !== panelName
+                )
+                : null;
+
             // Update active state on each switch link.
             switchLinks.forEach((link) => {
                 // Mark the link as active if it matches the requested panel.
@@ -354,6 +370,49 @@ export const initNavbar = () => {
                 // Add or remove the active class based on whether this panel matches.
                 panel.classList.toggle('is-active', isActive);
             });
+
+            // Crossfade: lay the outgoing content over the incoming one and fade it out.
+            const incoming = contentPanels.find(
+                (panel) => panel.dataset.panelContent === panelName
+            );
+            const prefersReducedMotion = window.matchMedia(
+                '(prefers-reduced-motion: reduce)'
+            ).matches;
+
+            if (!outgoing || !incoming || prefersReducedMotion) return;
+
+            Object.assign(outgoing.style, {
+                display: 'block',
+                position: 'absolute',
+                top: `${incoming.offsetTop}px`,
+                left: `${incoming.offsetLeft}px`,
+                width: `${incoming.offsetWidth}px`,
+                zIndex: '1',
+                pointerEvents: 'none',
+            });
+
+            const fadeOut = outgoing.animate([{ opacity: 1 }, { opacity: 0 }], {
+                duration: 150,
+                easing: 'ease',
+                fill: 'forwards',
+            });
+
+            const cleanup = () => {
+                fadeOut.cancel();
+                Object.assign(outgoing.style, {
+                    display: outgoing.classList.contains('is-active') ? 'block' : 'none',
+                    position: '',
+                    top: '',
+                    left: '',
+                    width: '',
+                    zIndex: '',
+                    pointerEvents: '',
+                });
+                if (crossfadeCleanup === cleanup) crossfadeCleanup = null;
+            };
+
+            crossfadeCleanup = cleanup;
+            fadeOut.finished.then(cleanup).catch(() => {});
         };
 
         // Attach hover and focus handlers to every switch link.
@@ -366,8 +425,8 @@ export const initNavbar = () => {
                 // Stop if there is no panel name.
                 if (!panelName) return;
 
-                // Activate the matching content panel.
-                activatePanel(panelName);
+                // Activate the matching content panel, crossfading from the current one.
+                activatePanel(panelName, true);
             };
 
             // Switch panels when the user hovers over the link.
