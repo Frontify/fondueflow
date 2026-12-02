@@ -198,6 +198,45 @@ body.ff-submenu-open {
     border-color: var(--color-core-white);
 }
 
+/*
+ * Dark (and patterned) pages: while a menu is open the navbar switches to the light theme so it
+ * matches the light panels, and returns to the page's dark styling once the menu closes.
+ * Selectors are scoped to the theme to outrank the page's own dark-theme navbar CSS.
+ */
+:is([data-theme='dark'], [data-theme='patterned']) .ff-navbar-content.ff-navbar-content--open {
+    background: #fff;
+    /* The logo inherits this through currentColor. */
+    color: var(--color-core-black);
+
+    .ff-navbar-trigger,
+    .ff-navbar-cta-link,
+    .w-locales-list .w-dropdown-toggle {
+        color: var(--color-core-black);
+    }
+
+    .ff-navbar-burger-line {
+        background-color: var(--color-core-black);
+    }
+
+    .ff-navbar-trigger:hover,
+    .ff-navbar-trigger.is-active,
+    .ff-navbar-cta-link:hover,
+    .ff-navbar-cta-link.is-active {
+        background-color: var(--color-grey-25);
+    }
+
+    /* Primary CTA drops the white outline the dark theme gives it. */
+    .ff-navbar-cta [data-wf--button-2-0--type="dark"]:not(:hover) {
+        border-color: transparent;
+    }
+}
+
+@media (min-width: 992px) {
+    :is([data-theme='dark'], [data-theme='patterned']) .ff-navbar-content.ff-navbar-content--open {
+        background: var(--color-core-white);
+    }
+}
+
 /* Primary (dark) CTAs in the same state invert: core-white background with a core-black label. */
 :is([data-theme='dark'], [data-theme='patterned'])
     .ff-navbar-content:not(.ff-navbar-content--open)
