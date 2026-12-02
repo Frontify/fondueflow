@@ -151,6 +151,12 @@ body.ff-submenu-open {
     transform: rotate(180deg);
 }
 
+/* The chevron SVG (Webflow embed) draws a full-size square at 1% opacity behind the arrow,
+ * which shows as a faint box. Hide it so only the arrow is visible. */
+.ff-chevron-icon-svg svg rect {
+    fill: transparent;
+}
+
 .ff-navbar-trigger:hover,
 .ff-navbar-trigger.is-active,
 .ff-navbar-cta-link:hover,
