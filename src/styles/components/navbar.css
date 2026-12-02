@@ -186,6 +186,18 @@ body.ff-submenu-open {
     }
 }
 
+/*
+ * Dark (and patterned) pages: the closed navbar is dark, so secondary (light) CTAs in the
+ * navbar row use core-white for their label and outline. While a menu is open the navbar
+ * is core-white, so they keep their default dark styling. Hover is unchanged.
+ */
+:is([data-theme='dark'], [data-theme='patterned'])
+    .ff-navbar-content:not(.ff-navbar-content--open)
+    .ff-navbar-cta [data-wf--button-2-0--type="light"]:not(:hover) {
+    color: var(--color-core-white);
+    border-color: var(--color-core-white);
+}
+
 /* Secondary (light) CTAs inside the menu also use a transparent background (hover unchanged). */
 .ff-submenu [data-wf--button-2-0--type="light"]:not(:hover) {
     background-color: transparent;
