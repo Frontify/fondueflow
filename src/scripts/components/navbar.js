@@ -32,6 +32,32 @@ export const initNavbar = () => {
     // Track whether page scrolling is currently locked.
     let isPageScrollLocked = false;
 
+    // Callbacks that put each panel's inner switcher back on its first item.
+    const panelSwitcherResets = [];
+
+    // Delay before a desktop menu closes after the cursor leaves it (submenu and language menu).
+    const hoverCloseDelay = 250;
+
+    // Store the pending hover-close timeout.
+    let hoverCloseTimer = null;
+
+    // Cancel a pending hover close (e.g. the cursor came back or another menu opened).
+    const cancelHoverClose = () => {
+        if (hoverCloseTimer) {
+            window.clearTimeout(hoverCloseTimer);
+            hoverCloseTimer = null;
+        }
+    };
+
+    // Run a close callback after the hover-close delay, replacing any pending one.
+    const scheduleHoverClose = (close) => {
+        cancelHoverClose();
+        hoverCloseTimer = window.setTimeout(() => {
+            hoverCloseTimer = null;
+            close();
+        }, hoverCloseDelay);
+    };
+
     // Stop running the function if the submenu element does not exist.
     if (!submenu) return;
 
@@ -161,6 +187,9 @@ export const initNavbar = () => {
 
         // Remove the burger open class if the burger button exists.
         burger?.classList.remove('is-open');
+
+        // Put every inner panel switcher back on its first item.
+        panelSwitcherResets.forEach((reset) => reset());
     };
 
     // Close the main submenu.
@@ -181,6 +210,15 @@ export const initNavbar = () => {
         // Remove the class that visually opens the submenu.
         submenu.classList.remove('is-open');
 
+        // Drop keyboard/click focus from any item inside the closing submenu.
+        if (submenu.contains(document.activeElement)) {
+            document.activeElement.blur();
+        }
+
+        // Clear the desktop triggers' active state now, like the language selector does,
+        // rather than after the panel's fade-out.
+        setExpandedState(triggers, false);
+
         // Refresh the body overlay and scroll-lock state.
         updateBodyOverlayState();
 
@@ -200,6 +238,9 @@ export const initNavbar = () => {
     const openLocaleMenu = (menu) => {
         // Do nothing if no menu was provided.
         if (!menu) return;
+
+        // Cancel a pending hover close.
+        cancelHoverClose();
 
         // Check whether the locale menu is inside the mobile submenu area.
         const isInsideMobileSubmenu = Boolean(menu.closest('.ff-submenu-bottom-menu'));
@@ -256,9 +297,9 @@ export const initNavbar = () => {
         // Get the element the mouse moved into.
         const nextElement = event.relatedTarget;
 
-        // Close the menu if the mouse did not move into another element.
+        // Close the menu (after the delay) if the mouse did not move into another element.
         if (!nextElement) {
-            closeMenu();
+            scheduleHoverClose(closeMenu);
             return;
         }
 
@@ -273,7 +314,7 @@ export const initNavbar = () => {
 
         // Close the menu if the mouse moved outside all allowed navbar areas.
         if (!movedInsideSubmenu && !movedToTrigger && !movedToLocaleMenu) {
-            closeMenu();
+            scheduleHoverClose(closeMenu);
         }
     };
 
@@ -291,8 +332,24 @@ export const initNavbar = () => {
         // Stop if the panel does not contain switch links or content panels.
         if (!switchLinks.length || !contentPanels.length) return;
 
-        // Activate the matching inner content panel.
-        const activatePanel = (panelName) => {
+        // Undo a crossfade still in progress.
+        let crossfadeCleanup = null;
+
+        // Activate the matching inner content panel. With `crossfade`, the outgoing content
+        // stays on top of the incoming one and fades out (150ms), so nothing goes blank.
+        const activatePanel = (panelName, crossfade = false) => {
+            // Finish any crossfade still running.
+            crossfadeCleanup?.();
+
+            // The content currently showing, if it is about to be replaced.
+            const outgoing = crossfade
+                ? contentPanels.find(
+                    (panel) =>
+                        panel.classList.contains('is-active') &&
+                        panel.dataset.panelContent !== panelName
+                )
+                : null;
+
             // Update active state on each switch link.
             switchLinks.forEach((link) => {
                 // Mark the link as active if it matches the requested panel.
@@ -313,6 +370,49 @@ export const initNavbar = () => {
                 // Add or remove the active class based on whether this panel matches.
                 panel.classList.toggle('is-active', isActive);
             });
+
+            // Crossfade: lay the outgoing content over the incoming one and fade it out.
+            const incoming = contentPanels.find(
+                (panel) => panel.dataset.panelContent === panelName
+            );
+            const prefersReducedMotion = window.matchMedia(
+                '(prefers-reduced-motion: reduce)'
+            ).matches;
+
+            if (!outgoing || !incoming || prefersReducedMotion) return;
+
+            Object.assign(outgoing.style, {
+                display: 'block',
+                position: 'absolute',
+                top: `${incoming.offsetTop}px`,
+                left: `${incoming.offsetLeft}px`,
+                width: `${incoming.offsetWidth}px`,
+                zIndex: '1',
+                pointerEvents: 'none',
+            });
+
+            const fadeOut = outgoing.animate([{ opacity: 1 }, { opacity: 0 }], {
+                duration: 150,
+                easing: 'ease',
+                fill: 'forwards',
+            });
+
+            const cleanup = () => {
+                fadeOut.cancel();
+                Object.assign(outgoing.style, {
+                    display: outgoing.classList.contains('is-active') ? 'block' : 'none',
+                    position: '',
+                    top: '',
+                    left: '',
+                    width: '',
+                    zIndex: '',
+                    pointerEvents: '',
+                });
+                if (crossfadeCleanup === cleanup) crossfadeCleanup = null;
+            };
+
+            crossfadeCleanup = cleanup;
+            fadeOut.finished.then(cleanup).catch(() => {});
         };
 
         // Attach hover and focus handlers to every switch link.
@@ -325,8 +425,8 @@ export const initNavbar = () => {
                 // Stop if there is no panel name.
                 if (!panelName) return;
 
-                // Activate the matching content panel.
-                activatePanel(panelName);
+                // Activate the matching content panel, crossfading from the current one.
+                activatePanel(panelName, true);
             };
 
             // Switch panels when the user hovers over the link.
@@ -339,6 +439,9 @@ export const initNavbar = () => {
         // Activate the first switch link's panel by default.
         activatePanel(switchLinks[0].dataset.panelSwitch);
 
+        // Return to the first item whenever the menu is reset (closed or reopened).
+        panelSwitcherResets.push(() => activatePanel(switchLinks[0].dataset.panelSwitch));
+
         // Mark this panel as initialized to prevent duplicate listeners later.
         scope.dataset.panelSwitchersInitialized = 'true';
     };
@@ -347,6 +450,9 @@ export const initNavbar = () => {
     const openPanel = (panelName) => {
         // Stop if no panel name was provided.
         if (!panelName) return null;
+
+        // Cancel a pending hover close.
+        cancelHoverClose();
 
         // Clear any pending close timer.
         if (closeMenuTimer) {
@@ -382,8 +488,83 @@ export const initNavbar = () => {
         return panel;
     };
 
+    // Menu switch animation: the submenu resizes to the new panel while the old panel
+    // slides out and the new one slides in from the direction of travel.
+    const menuSwitchDuration = 400;
+    const menuSwitchEasing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    const menuSwitchOffset = 24;
+    let menuSwitchCleanup = null;
+
+    // Position of a menu in the navbar, used for the slide direction.
+    const getMenuIndex = (panel) =>
+        triggers.findIndex((item) => item.dataset.menu === panel.dataset.panel);
+
+    const animateMenuSwitch = (fromPanel, toPanel, fromHeight) => {
+        // Finish any switch still in progress before starting a new one.
+        menuSwitchCleanup?.();
+
+        // Respect reduced-motion preferences.
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        // Slide left-to-right when moving right in the navbar, and the reverse.
+        const direction = getMenuIndex(toPanel) > getMenuIndex(fromPanel) ? 1 : -1;
+
+        // Keep the old panel visible on top of the new one while it leaves.
+        fromPanel.classList.add('is-leaving');
+        Object.assign(fromPanel.style, {
+            top: `${toPanel.offsetTop}px`,
+            left: `${toPanel.offsetLeft}px`,
+            width: `${toPanel.offsetWidth}px`,
+        });
+
+        const timing = { duration: menuSwitchDuration, easing: menuSwitchEasing };
+
+        const animations = [
+            // Resize the submenu from the old panel's height to the new one's.
+            submenu.animate(
+                [{ height: `${fromHeight}px` }, { height: `${submenu.offsetHeight}px` }],
+                timing
+            ),
+            // Slide and fade the old panel out.
+            fromPanel.animate(
+                [
+                    { opacity: 1, transform: 'translateX(0)' },
+                    { opacity: 0, transform: `translateX(${-direction * menuSwitchOffset}px)` },
+                ],
+                { ...timing, duration: menuSwitchDuration * 0.6, fill: 'forwards' }
+            ),
+            // Slide and fade the new panel in.
+            toPanel.animate(
+                [
+                    { opacity: 0, transform: `translateX(${direction * menuSwitchOffset}px)` },
+                    { opacity: 1, transform: 'translateX(0)' },
+                ],
+                timing
+            ),
+        ];
+
+        const cleanup = () => {
+            animations.forEach((animation) => animation.cancel());
+            fromPanel.classList.remove('is-leaving');
+            fromPanel.style.top = '';
+            fromPanel.style.left = '';
+            fromPanel.style.width = '';
+            if (menuSwitchCleanup === cleanup) menuSwitchCleanup = null;
+        };
+
+        menuSwitchCleanup = cleanup;
+        Promise.all(animations.map((animation) => animation.finished))
+            .then(cleanup)
+            .catch(() => {});
+    };
+
     // Open a desktop menu from a navbar trigger.
     const openMenu = (menuName, trigger) => {
+        // Remember what was showing, to animate the switch to the new menu.
+        const wasOpen = isMainSubmenuOpen();
+        const previousPanel = panels.find((item) => item.classList.contains('is-active'));
+        const previousHeight = submenu.offsetHeight;
+
         // Reset the current active navbar state.
         resetPanelsAndTriggers();
 
@@ -392,6 +573,11 @@ export const initNavbar = () => {
 
         // Stop if the requested panel could not be opened.
         if (!panel) return;
+
+        // Animate when moving from one open menu to another on desktop.
+        if (wasOpen && previousPanel && previousPanel !== panel && isDesktop()) {
+            animateMenuSwitch(previousPanel, panel, previousHeight);
+        }
 
         // Mark the trigger as expanded for accessibility.
         trigger.setAttribute('aria-expanded', 'true');
@@ -518,6 +704,18 @@ export const initNavbar = () => {
             }
         });
 
+        // Close the locale menu when the cursor leaves it on desktop,
+        // matching the behaviour of the other navbar menus.
+        menu.addEventListener('mouseleave', () => {
+            // Only use hover behaviour on desktop.
+            if (!isDesktop()) return;
+
+            // Close the menu (after the delay) if it is open.
+            if (menu.classList.contains('is-active')) {
+                scheduleHoverClose(closeLocaleMenus);
+            }
+        });
+
         // Toggle the locale menu when its toggle is clicked.
         toggle.addEventListener('click', (event) => {
             // Prevent the default dropdown behaviour.
@@ -539,6 +737,28 @@ export const initNavbar = () => {
 
     // Close the submenu when the mouse leaves it on desktop.
     submenu.addEventListener('mouseleave', closeSubmenuOnMouseLeave);
+
+    // Keep the submenu open if the cursor comes back before the close delay ends.
+    submenu.addEventListener('mouseenter', () => {
+        if (isDesktop() && isMainSubmenuOpen()) cancelHoverClose();
+    });
+
+    // Close open menus (after the same delay) when the cursor leaves the page window,
+    // e.g. moving from a navbar item up to the browser tabs or address bar.
+    document.addEventListener('mouseout', (event) => {
+        // Only when the pointer left the window, not when it moved between elements.
+        if (event.relatedTarget || !isDesktop()) return;
+
+        const hasOpenLocaleMenu = localeMenus.some((menu) =>
+            menu.classList.contains('is-active')
+        );
+
+        if (isMainSubmenuOpen()) {
+            scheduleHoverClose(closeMenu);
+        } else if (hasOpenLocaleMenu) {
+            scheduleHoverClose(closeLocaleMenus);
+        }
+    });
 
     // Handle clicks inside the submenu.
     submenu.addEventListener('click', (event) => {
@@ -590,8 +810,9 @@ export const initNavbar = () => {
         // Check whether the click happened inside a locale menu.
         const clickedLocaleMenu = event.target.closest('.w-locales-list');
 
-        // Close locale menus when clicking outside them.
-        if (!clickedLocaleMenu) {
+        // On mobile/tablet (no hover), close locale menus when clicking outside them.
+        // On desktop they close on mouseleave instead.
+        if (!isDesktop() && !clickedLocaleMenu) {
             closeLocaleMenus();
         }
 

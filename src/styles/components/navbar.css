@@ -71,6 +71,17 @@ body.ff-submenu-open {
     background: #fff;
 }
 
+@media (min-width: 992px) {
+    .ff-navbar-content {
+        padding: 0.5rem;
+    }
+
+    /* Navbar and menu share the core-white background while a menu is open. */
+    .ff-navbar-content.ff-navbar-content--open {
+        background: var(--color-core-white);
+    }
+}
+
 .ff-navbar-nav {
     display: flex;
     align-items: center;
@@ -85,7 +96,9 @@ body.ff-submenu-open {
 .ff-frontify-logo.w-embed {
     display: flex;
     width: 1.5rem;
-    margin: 0 1rem;
+    /* Left margin + the navbar's 0.5rem padding = 1rem from the navbar edge,
+     * matching the space above and below the logo. */
+    margin: 0 1rem 0 0.5rem;
 }
 
 @media (max-width: 991px) {
@@ -145,6 +158,33 @@ body.ff-submenu-open {
     background-color: #f0f0eb;
 }
 
+/* While a menu is open the navbar is core-white, so hover/active states use grey-25. */
+@media (min-width: 992px) {
+    .ff-navbar-content--open .ff-navbar-trigger:hover,
+    .ff-navbar-content--open .ff-navbar-trigger.is-active,
+    .ff-navbar-content--open .ff-navbar-cta-link:hover,
+    .ff-navbar-content--open .ff-navbar-cta-link.is-active {
+        background-color: var(--color-grey-25);
+    }
+}
+
+/* Login CTA uses a transparent background instead of the light button's white (hover unchanged). */
+#loginCTA .button-v:not(:hover) {
+    background-color: transparent;
+}
+
+/* Login and Demo sit 0.5rem apart, like the CTA pairs in the menu (the rest of the row keeps 0.8rem). */
+@media (min-width: 992px) {
+    .ff-navbar-cta #loginCTA + * {
+        margin-left: -0.3rem;
+    }
+}
+
+/* Secondary (light) CTAs inside the menu also use a transparent background (hover unchanged). */
+.ff-submenu [data-wf--button-2-0--type="light"]:not(:hover) {
+    background-color: transparent;
+}
+
 @media (max-width: 991px) {
     .ff-navbar-nav .ff-navbar-trigger {
         display: none;
@@ -166,6 +206,46 @@ body.ff-submenu-open {
     visibility: hidden;
     pointer-events: none;
     transition: opacity 320ms ease, visibility 320ms ease;
+}
+
+@media (min-width: 992px) {
+    .ff-submenu {
+        background: var(--color-core-white);
+        padding: 1.5rem;
+    }
+
+    /* Customers panel (split content): the row was 100% wide with a negative left margin,
+     * which shifted it left and left extra space on the right. The media column has no
+     * right padding, so the row should end flush with the container's content edge. */
+    .ff-submenu .text-panel-link-split-content .row {
+        width: auto;
+        margin-right: 0;
+    }
+
+    /* Remove the inline baseline gap under menu videos so the bottom spacing matches. */
+    .ff-submenu video {
+        display: block;
+    }
+
+    /* r-md radius on the Customers media (Success Stories / Built With Frontify)
+     * and on the Featured card in the other panels. */
+    .ff-submenu [data-panel-content] .multimedia-wrapper-v,
+    .ff-submenu [data-panel-content] .multimedia-wrapper-v img,
+    .ff-submenu [data-panel-content] .multimedia-wrapper-v video,
+    .ff-submenu .test-panel-link-featured-panel {
+        border-radius: 0.5rem;
+    }
+
+    .ff-submenu [data-panel-content] .multimedia-wrapper-v {
+        overflow: hidden;
+    }
+
+    /* r-sm radius on the image inside the Featured card. */
+    .ff-submenu .test-panel-link-featured-panel .multimedia-wrapper-v,
+    .ff-submenu .test-panel-link-featured-panel .multimedia-wrapper-v img,
+    .ff-submenu .test-panel-link-featured-panel .multimedia-wrapper-v video {
+        border-radius: 0.25rem;
+    }
 }
 
 .ff-submenu.is-open {
@@ -203,6 +283,14 @@ body.ff-submenu-open {
     display: block;
 }
 
+/* Outgoing panel while switching menus: kept visible on top of the incoming one
+ * (navbar.js sets its position and animates it out). */
+.ff-submenu-panel.is-leaving {
+    display: block;
+    position: absolute;
+    pointer-events: none;
+}
+
 .ff-submenu-grid {
     display: grid;
     grid-template-columns: 1fr 2fr 1fr;
@@ -210,8 +298,15 @@ body.ff-submenu-open {
 }
 
 .ff-submenu-grid > div:first-child {
-    border-right: 1px solid #e5e5df;
+    border-right: 1px solid var(--color-grey-35);
     padding-right: 2rem;
+}
+
+@media (min-width: 992px) {
+    /* Middle column sits 1.5rem from the divider (grid gap is 2rem). */
+    .ff-submenu-grid > .ff-submenu-grid-links {
+        margin-left: -0.5rem;
+    }
 }
 
 .ff-submenu-grid h4 {
@@ -223,6 +318,87 @@ body.ff-submenu-open {
     margin-bottom: 0.5rem;
     color: var(--color-charcoal);
     text-decoration: none;
+}
+
+/* Featured card title: one line, cut with an ellipsis. */
+.ff-submenu .test-panel-link-featured-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Let the menu columns and the Featured card content shrink below their content width,
+ * so the one-line title gets an ellipsis instead of stretching the Featured column. */
+.ff-submenu-grid > *,
+.ff-submenu .test-panel-link-featured-content-wrapper {
+    min-width: 0;
+}
+
+/* Featured card description: three lines max, cut with an ellipsis. */
+.ff-submenu .test-panel-link-featured-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+}
+
+/* No extra space below the Featured card text (the link wrapping it had an 8px bottom margin). */
+.ff-submenu .test-panel-link-featured-content-wrapper .link-block-9 {
+    margin-bottom: 0;
+}
+
+/* Gap between the large heading and its description in the menu's left column. */
+.ff-submenu .div-block-136 {
+    row-gap: 0.5rem;
+}
+
+/* Description under the large heading in the menu's left column. */
+.ff-submenu .test-panel-text-block-text {
+    line-height: 1.3;
+}
+
+/* "New" tag next to menu list item titles. The text inherited the title's fixed 23.4px
+ * line-height, which made the tag as tall as the title row; size it to its own font instead. */
+.ff-submenu .test-panel-nav-link-tag {
+    padding: 2px 6px;
+}
+
+.ff-submenu .test-panel-nav-link-tag-text {
+    line-height: 1.3;
+}
+
+/* Vertical gap between the menu list items. */
+.ff-submenu .test-panel-links-grid-left-col,
+.ff-submenu .test-panel-links-grid-right-col {
+    row-gap: 0.5rem;
+}
+
+/* No extra space below the CTAs in the menu's left column, so they sit on the bottom edge. */
+.ff-submenu-grid .div-block-120 .button-v {
+    margin-bottom: 0;
+}
+
+/* Fade the menu list item hover background in and out. */
+.ff-submenu-grid .test-panel-nav-link {
+    transition: background-color 150ms ease;
+}
+
+/* Description text turns core-black on hover. */
+.ff-submenu-grid .test-panel-nav-link-description {
+    /* 0.125rem below the title (the wrapper is display: block, so its gap doesn't apply). */
+    margin-top: 0.125rem;
+    transition: color 150ms ease;
+}
+
+.ff-submenu-grid .test-panel-nav-link:hover .test-panel-nav-link-description {
+    color: var(--color-core-black);
+}
+
+/* The hover background sits on .test-panel-nav-link (0.5rem padding), so the link's
+ * margin above made the bottom padding 1rem on hover. Keep top and bottom equal. */
+.ff-submenu-grid .test-panel-nav-link-wrapper {
+    margin-bottom: 0;
 }
 
 @media (max-width: 991px) {
@@ -381,6 +557,12 @@ body.ff-submenu-open {
     cursor: pointer;
 }
 
+/* Fade the Success Stories / Built With Frontify hover state (opacity) over 150ms. */
+[data-panel-switch] .test-panel-nav-link-large-title,
+[data-panel-switch] .test-panel-nav-link-large-description {
+    transition: opacity 150ms ease;
+}
+
 [data-panel-switch].is-active .test-panel-nav-link-large-title,
 [data-panel-switch].is-active .test-panel-nav-link-large-description {
     opacity: 1;
@@ -487,6 +669,53 @@ body.ff-submenu-open {
 
 .w-locales-list.is-active .w-dropdown-list {
     display: block;
+}
+
+@media (min-width: 992px) {
+    /* Language dropdown: core-white like the other open menus, with a tighter 0.5rem inset. */
+    .ff-navbar-cta .w-locales-items {
+        background-color: var(--color-core-white);
+        padding: 0.5rem;
+        gap: 0.5rem;
+    }
+
+    /* Same type as the navbar items; spacing and hover shape as the menu list items
+     * (.test-panel-nav-link). Full width so labels line up on the left and the hover
+     * background spans the row. */
+    .ff-navbar-cta .w-locales-item a {
+        display: block;
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+        color: var(--color-charcoal);
+        font-size: 0.875rem;
+        font-weight: 500;
+        /* Line box = font size, so the 0.5rem padding reads the same on all four sides. */
+        line-height: 1;
+        transition: background-color 150ms ease;
+    }
+
+    /* Same gap below the navbar as the main menu (0.75rem). The dropdown is positioned
+     * from the locale toggle, which sits 0.5rem (the navbar's padding) above the
+     * navbar's bottom edge, so offset by 0.75rem + 0.5rem. */
+    .ff-navbar-cta .w-locales-list .w-dropdown-list {
+        top: calc(100% + 1.25rem);
+        margin-top: 0;
+        /* Anchor the dropdown to the selector's left edge and give it a fixed width. */
+        left: 0;
+        right: auto;
+        width: 12rem;
+    }
+
+    /* Invisible bridge over the gap between the toggle and the dropdown,
+     * so the menu doesn't close (mouseleave) while the cursor crosses it. */
+    .w-locales-list .w-dropdown-list::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 100%;
+        height: 1.25rem;
+    }
 }
 
 @media (max-width: 991px) {
