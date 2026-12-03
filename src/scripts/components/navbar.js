@@ -26,6 +26,116 @@ export const initNavbar = () => {
     // Store the submenu transition duration in milliseconds.
     const submenuTransitionDuration = 320;
 
+    // Mobile menu open/close timing, after Apple's mobile global nav: the container takes
+    // half the viewport height in ms (kept to 200–400ms) and closes after an 80ms delay.
+    const getMobileMenuRate = () => Math.min(400, Math.max(200, window.innerHeight / 2));
+    const mobileMenuCloseDelay = 80;
+
+    // Time (0–1) at which cubic-bezier(.4, 0, .6, 1) reaches the given progress.
+    const menuEaseTimeAt = (progress) => {
+        const bezier = (t, p1, p2) => 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t ** 2 * p2 + t ** 3;
+        let low = 0;
+        let high = 1;
+        for (let i = 0; i < 20; i += 1) {
+            const mid = (low + high) / 2;
+            if (bezier(mid, 0, 1) < progress) low = mid;
+            else high = mid;
+        }
+        return bezier((low + high) / 2, 0.4, 0.6);
+    };
+
+    // On close, the navbar turns translucent again once the collapsing container's bottom edge
+    // has moved up to the middle of the viewport.
+    const getNavbarCloseDelay = () => {
+        const rect = submenu.getBoundingClientRect();
+        if (!rect.height) return mobileMenuCloseDelay;
+        const keptShare = (window.innerHeight / 2 - rect.top) / rect.height;
+        const collapsed = Math.min(1, Math.max(0, 1 - keptShare));
+        return mobileMenuCloseDelay + menuEaseTimeAt(collapsed) * getMobileMenuRate();
+    };
+
+    // Moving between the mobile menu and its sub-panels, after Apple's mobile global nav: the
+    // old panel fades out and moves 8px against the direction of travel over 240ms, and the new
+    // one fades in from 8px the other side over 240ms, starting 160ms in.
+    const mobilePanelSwitch = { duration: 240, delay: 160, offset: 8, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' };
+    let mobilePanelSwitchCleanup = null;
+
+    const animateMobilePanelSwitch = (fromPanel, toPanel, direction, fromBox) => {
+        mobilePanelSwitchCleanup?.();
+        if (!fromPanel || !toPanel || fromPanel === toPanel) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        // Keep the old panel where and as it was on screen while it leaves (its layout rules
+        // need .is-active); the new one starts at the top.
+        fromPanel.classList.add('is-leaving');
+        Object.assign(fromPanel.style, {
+            top: `${fromBox.top}px`,
+            left: `${toPanel.offsetLeft}px`,
+            width: `${toPanel.offsetWidth}px`,
+            height: `${fromBox.height}px`,
+            display: fromBox.display,
+        });
+
+        const { duration, delay, offset, easing } = mobilePanelSwitch;
+        const animations = [
+            fromPanel.animate(
+                [
+                    { opacity: 1, transform: 'translateX(0)' },
+                    { opacity: 0, transform: `translateX(${-direction * offset}px)` },
+                ],
+                { duration, easing, fill: 'forwards' }
+            ),
+            toPanel.animate(
+                [
+                    { opacity: 0, transform: `translateX(${direction * offset}px)` },
+                    { opacity: 1, transform: 'translateX(0)' },
+                ],
+                { duration, delay, easing, fill: 'backwards' }
+            ),
+        ];
+
+        const cleanup = () => {
+            animations.forEach((animation) => animation.cancel());
+            fromPanel.classList.remove('is-leaving');
+            fromPanel.style.top = '';
+            fromPanel.style.left = '';
+            fromPanel.style.width = '';
+            fromPanel.style.height = '';
+            fromPanel.style.display = '';
+            if (mobilePanelSwitchCleanup === cleanup) mobilePanelSwitchCleanup = null;
+        };
+
+        mobilePanelSwitchCleanup = cleanup;
+        Promise.all(animations.map((animation) => animation.finished))
+            .then(cleanup)
+            .catch(() => {});
+    };
+
+    // Switch the mobile menu to another panel with the animation above (1 = forward, -1 = back).
+    const switchMobilePanel = (open, direction) => {
+        const fromPanel = submenu.querySelector('.ff-submenu-panel.is-active');
+        const fromBox = fromPanel && {
+            top: fromPanel.offsetTop - submenu.scrollTop,
+            height: fromPanel.offsetHeight,
+            display: getComputedStyle(fromPanel).display,
+        };
+        open();
+        submenu.scrollTop = 0;
+        const toPanel = submenu.querySelector('.ff-submenu-panel.is-active');
+        if (!isDesktop()) animateMobilePanelSwitch(fromPanel, toPanel, direction, fromBox);
+    };
+
+    // Number the mobile menu rows for the staggered entrance (--ff-menu-item / --ff-menu-items).
+    const mobileMenuRows = [
+        ...submenu?.querySelectorAll(
+            '[data-panel="mobile"] :is(.ff-mobile-menu-trigger, .ff-submenu-bottom-menu > a, .w-locales-item)'
+        ) ?? [],
+    ];
+    mobileMenuRows.forEach((row, index) => {
+        row.style.setProperty('--ff-menu-item', index);
+        row.style.setProperty('--ff-menu-items', mobileMenuRows.length);
+    });
+
     // Store the active timeout used when closing the submenu.
     let closeMenuTimer = null;
 
@@ -210,6 +320,11 @@ export const initNavbar = () => {
             return;
         }
 
+        // Mobile: hold the navbar's solid background until the container is half collapsed.
+        if (!isDesktop()) {
+            navbarContent?.style.setProperty('--ff-navbar-close-delay', `${getNavbarCloseDelay()}ms`);
+        }
+
         // Remove the class that visually opens the submenu.
         submenu.classList.remove('is-open');
 
@@ -238,7 +353,7 @@ export const initNavbar = () => {
 
             // Clear the timer reference after it has finished.
             closeMenuTimer = null;
-        }, submenuTransitionDuration);
+        }, isDesktop() ? submenuTransitionDuration : getMobileMenuRate() + mobileMenuCloseDelay);
     };
 
     // Open a locale/language dropdown menu.
@@ -478,6 +593,10 @@ export const initNavbar = () => {
 
         // Remove the active state from all panels.
         panels.forEach((item) => item.classList.remove('is-active'));
+
+        // The rows' entrance only plays when the burger opens the menu, not on the way back
+        // from a sub-panel.
+        if (panelName !== 'mobile') submenu.classList.remove('is-intro');
 
         // Open the main submenu wrapper.
         submenu.classList.add('is-open');
@@ -835,7 +954,10 @@ export const initNavbar = () => {
         if (isMainSubmenuOpen()) {
             closeMenu();
         } else {
-            // Otherwise, open the mobile burger menu.
+            // Otherwise, open the mobile burger menu: set the container's open/close
+            // duration and play the rows' entrance (not used by the back links).
+            submenu.style.setProperty('--ff-menu-rate', `${getMobileMenuRate()}ms`);
+            submenu.classList.add('is-intro');
             openBurgerMenu();
         }
     });
@@ -853,8 +975,8 @@ export const initNavbar = () => {
             // Close any open locale menus.
             closeLocaleMenus();
 
-            // Open the mobile burger menu.
-            openBurgerMenu();
+            // Open the mobile burger menu, sliding back.
+            switchMobilePanel(openBurgerMenu, -1);
         });
     });
 
@@ -953,8 +1075,8 @@ export const initNavbar = () => {
             // Close any open locale menus.
             closeLocaleMenus();
 
-            // Open the selected submenu panel.
-            openPanel(menuName);
+            // Open the selected submenu panel, sliding forward.
+            switchMobilePanel(() => openPanel(menuName), 1);
 
             // Stop running the rest of the submenu click handler.
             return;

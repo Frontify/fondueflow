@@ -1277,3 +1277,68 @@ body.ff-submenu-open {
         visibility: hidden;
     }
 }
+
+/*
+ * Mobile menu open/close, after Apple's mobile global nav (apple.com):
+ * - Container: no fade; it unrolls from the top on cubic-bezier(.4, 0, .6, 1). The duration
+ *   is half the viewport height in ms, kept to 200–400ms (--ff-menu-rate, set by navbar.js).
+ *   Opening starts at once; closing waits 80ms so the rows can leave first, and the navbar
+ *   returns to its translucent background once the container is half collapsed.
+ * - Rows: each slides down 8px and fades in over 240ms, 200ms + 20ms per row after opening.
+ *   On close they all start at once, lower rows faster: min(160ms + 20ms × rows below, 240ms).
+ *   navbar.js sets --ff-menu-item (row index) and --ff-menu-items (row count).
+ */
+@media (max-width: 991px) {
+    .ff-submenu {
+        --ff-menu-ease: cubic-bezier(0.4, 0, 0.6, 1);
+        opacity: 1;
+        clip-path: inset(0 0 100% 0 round 1rem);
+        transition:
+            clip-path var(--ff-menu-rate, 0.4s) var(--ff-menu-ease) 80ms,
+            visibility 0s linear calc(var(--ff-menu-rate, 0.4s) + 80ms);
+    }
+
+    /* navbar.js sets the delay so the navbar turns translucent once the collapsing container
+     * has reached the middle of the viewport. */
+    .ff-navbar-content:not(.ff-navbar-content--open) {
+        transition-delay: var(--ff-navbar-close-delay, 80ms);
+    }
+
+    .ff-submenu.is-open {
+        clip-path: inset(0 round 1rem);
+        transition:
+            clip-path var(--ff-menu-rate, 0.4s) var(--ff-menu-ease),
+            visibility 0s linear;
+    }
+
+    .ff-submenu [data-panel="mobile"] :is(.ff-mobile-menu-trigger, .ff-submenu-bottom-menu > a, .w-locales-item) {
+        transition-property: opacity, transform;
+        transition-timing-function: var(--ff-menu-ease);
+        transition-duration: 0.24s;
+        transition-delay: calc(0.2s + var(--ff-menu-item, 0) * 20ms);
+    }
+
+    .ff-submenu:not(.is-open) [data-panel="mobile"] :is(.ff-mobile-menu-trigger, .ff-submenu-bottom-menu > a, .w-locales-item) {
+        opacity: 0;
+        transform: translateY(-0.5rem);
+        transition-delay: 0s;
+        transition-duration: min(0.16s + 20ms * (var(--ff-menu-items, 0) - var(--ff-menu-item, 0)), 0.24s);
+    }
+
+    /* The rows start hidden when the burger opens the menu (.is-intro, set by navbar.js),
+     * but not when coming back to this panel from a sub-panel. */
+    @starting-style {
+        .ff-submenu.is-open.is-intro [data-panel="mobile"].is-active :is(.ff-mobile-menu-trigger, .ff-submenu-bottom-menu > a, .w-locales-item) {
+            opacity: 0;
+            transform: translateY(-0.5rem);
+        }
+    }
+}
+
+@media (max-width: 991px) and (prefers-reduced-motion: reduce) {
+    .ff-submenu,
+    .ff-submenu.is-open,
+    .ff-submenu [data-panel="mobile"] :is(.ff-mobile-menu-trigger, .ff-submenu-bottom-menu > a, .w-locales-item) {
+        transition: none;
+    }
+}
