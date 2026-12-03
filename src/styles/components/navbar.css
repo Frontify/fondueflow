@@ -62,23 +62,20 @@ body.ff-submenu-open {
     -webkit-backdrop-filter: blur(200px);
     transition: background-color 260ms ease;
     border-radius: 0.5rem;
-    padding: 1rem;
+    /* Mobile (Figma navi-header): 0.5rem above and below, 1rem at the sides. */
+    padding: 0.5rem 1rem;
     max-width: 100%;
     box-sizing: border-box;
 }
 
+/* Navbar and menu share the core-white background while a menu is open (desktop and mobile). */
 .ff-navbar-content.ff-navbar-content--open {
-    background: #fff;
+    background: var(--color-core-white);
 }
 
 @media (min-width: 992px) {
     .ff-navbar-content {
         padding: 0.5rem;
-    }
-
-    /* Navbar and menu share the core-white background while a menu is open. */
-    .ff-navbar-content.ff-navbar-content--open {
-        background: var(--color-core-white);
     }
 }
 
@@ -93,6 +90,13 @@ body.ff-submenu-open {
     gap: 0.8rem;
 }
 
+@media (max-width: 991px) {
+    /* Mobile (Figma navi-header): 1rem between the Demo button and the burger. */
+    .ff-navbar-cta {
+        gap: 1rem;
+    }
+}
+
 .ff-frontify-logo.w-embed {
     display: flex;
     width: 1.5rem;
@@ -103,6 +107,8 @@ body.ff-submenu-open {
 
 @media (max-width: 991px) {
     .ff-frontify-logo.w-embed {
+        /* Mobile (Figma navi-header): 28px logo. */
+        width: 1.75rem;
         margin: 0;
     }
 }
@@ -186,6 +192,13 @@ body.ff-submenu-open {
     }
 }
 
+/* Mobile: Login (shown while the menu is open) and Demo sit 0.5rem apart; the row keeps 1rem. */
+@media (max-width: 991px) {
+    body.ff-submenu-open .ff-navbar-cta #loginCTA + * {
+        margin-left: -0.5rem;
+    }
+}
+
 /*
  * Dark (and patterned) pages: the closed navbar is dark, so secondary (light) CTAs in the
  * navbar row use core-white for their label and outline. While a menu is open the navbar
@@ -204,7 +217,7 @@ body.ff-submenu-open {
  * Selectors are scoped to the theme to outrank the page's own dark-theme navbar CSS.
  */
 :is([data-theme='dark'], [data-theme='patterned']) .ff-navbar-content.ff-navbar-content--open {
-    background: #fff;
+    background: var(--color-core-white);
     /* The logo inherits this through currentColor. */
     color: var(--color-core-black);
 
@@ -228,12 +241,6 @@ body.ff-submenu-open {
     /* Primary CTA drops the white outline the dark theme gives it. */
     .ff-navbar-cta [data-wf--button-2-0--type="dark"]:not(:hover) {
         border-color: transparent;
-    }
-}
-
-@media (min-width: 992px) {
-    :is([data-theme='dark'], [data-theme='patterned']) .ff-navbar-content.ff-navbar-content--open {
-        background: var(--color-core-white);
     }
 }
 
@@ -266,9 +273,10 @@ body.ff-submenu-open {
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
-    background: #fff;
+    background: var(--color-core-white);
     border-radius: 0.5rem;
-    padding: 1rem;
+    /* Mobile (Figma menu-panel): 2rem on top, 1rem at the sides and bottom. */
+    padding: 2rem 1rem 1rem;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -277,7 +285,6 @@ body.ff-submenu-open {
 
 @media (min-width: 992px) {
     .ff-submenu {
-        background: var(--color-core-white);
         padding: 1.5rem;
     }
 
@@ -327,7 +334,8 @@ body.ff-submenu-open {
         right: 0;
         width: 100%;
         max-width: 100%;
-        height: calc(100dvh - 7rem);
+        /* 6rem = navbar top margin (1rem) + navbar height (3.5rem) + gap (0.5rem) + 1rem below. */
+        height: calc(100dvh - 6rem);
         overflow-y: auto;
         overflow-x: hidden;
         -webkit-overflow-scrolling: touch;
@@ -484,10 +492,12 @@ body.ff-submenu-open {
     color: #fff !important;
 }
 
+/* Burger (mobile only, hidden from 992px): a 20px icon with three 16px lines, 6px apart,
+ * as in the Figma navi-header. */
 .ff-navbar-burger {
     position: relative;
-    width: 1.5rem;
-    height: 1rem;
+    width: 1.25rem;
+    height: 1.25rem;
     padding: 0;
     margin: 0;
     border: none;
@@ -512,27 +522,28 @@ body.ff-submenu-open {
 
 .ff-navbar-burger-line {
     position: absolute;
-    width: 1.25rem;
+    width: 1rem;
     height: 2px;
     background-color: var(--color-charcoal);
     border-radius: 999rem;
     transition: transform 220ms ease, opacity 220ms ease, top 220ms ease;
 }
 
+/* Line tops at 3px, 9px and 15px: the middle line sits on the icon's center (9px + 1px). */
 .ff-navbar-burger-line:nth-child(1) {
-    top: 0.1rem;
+    top: 0.1875rem;
 }
 
 .ff-navbar-burger-line:nth-child(2) {
-    top: 0.45rem;
+    top: 0.5625rem;
 }
 
 .ff-navbar-burger-line:nth-child(3) {
-    top: 0.8rem;
+    top: 0.9375rem;
 }
 
 .ff-navbar-burger.is-open .ff-navbar-burger-line:nth-child(1) {
-    top: 0.45rem;
+    top: 0.5625rem;
     transform: rotate(45deg);
 }
 
@@ -541,7 +552,7 @@ body.ff-submenu-open {
 }
 
 .ff-navbar-burger.is-open .ff-navbar-burger-line:nth-child(3) {
-    top: 0.45rem;
+    top: 0.5625rem;
     transform: rotate(-45deg);
 }
 
@@ -795,18 +806,88 @@ body.ff-submenu-open {
     }
 }
 
-.ff-submenu-bottom-menu .w-locales-items {
-    background-color: #e1e1db;
-}
-
-.ff-submenu-bottom-menu .w-locales-list {
-    margin-bottom: 1rem;
-}
-
-.ff-submenu-bottom-menu .w-dropdown-toggle {
-    width: 100%;
+/*
+ * Mobile menu main screen (Figma menu-panel). The mobile panel only shows below 992px.
+ * The panel fills the menu's height: the links and Pricing sit at the top, the
+ * languages at the bottom, at least 1.5rem below Pricing.
+ */
+.ff-submenu-panel[data-panel="mobile"].is-active {
     display: flex;
+    flex-direction: column;
+    min-height: 100%;
+}
+
+.ff-submenu-mobile {
+    flex: 1 0 auto;
+}
+
+.ff-submenu-mobile-inner {
+    flex: 1 0 auto;
+    justify-content: flex-start;
+    gap: 1rem;
+    overflow-x: hidden;
+}
+
+/* List items: title/utility/medium-acc (24px, medium, 1.2 line height), 1rem apart. */
+.ff-mobile-menu-item {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.ff-mobile-menu-item .ff-mobile-menu-trigger,
+.ff-submenu-bottom-menu > a {
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.ff-mobile-menu-item .ff-mobile-menu-trigger {
+    display: flex;
+    align-items: center;
     justify-content: space-between;
+    gap: 0.25rem;
+    cursor: pointer;
+}
+
+/* 20px arrows. */
+.ff-mobile-menu-item .ff-arrow-icon,
+.ff-mobile-menu-item .ff-arrow-icon .w-embed,
+.ff-mobile-menu-item .ff-arrow-icon svg {
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+/*
+ * Pricing belongs to the top list, under Resources, while the languages go to the bottom.
+ * Webflow puts both in .ff-submenu-bottom-menu, so that wrapper drops out of the layout
+ * (display: contents) and its children line up with the list items.
+ */
+.ff-submenu-bottom-menu {
+    display: contents;
+}
+
+.ff-submenu-bottom-menu a {
+    padding: 0;
+    margin-bottom: 0;
+}
+
+.ff-submenu-bottom-menu a:hover {
+    background-color: transparent;
+}
+
+/*
+ * Language selector: the languages are listed one under the other (English, Deutsch,
+ * Français) instead of a dropdown. The current language is core-black, the others use the
+ * placeholder grey (#a4a49e). The toggle is hidden and the list is always shown, whatever
+ * navbar.js sets on it.
+ */
+.ff-submenu-bottom-menu .w-locales-list {
+    /* Push the languages to the bottom; 0.5rem + the 1rem gap = at least 1.5rem below Pricing. */
+    margin: auto 0 0;
+    padding-top: 0.5rem;
+    width: 100%;
 }
 
 .ff-submenu-bottom-menu .w-dropdown {
@@ -814,36 +895,39 @@ body.ff-submenu-open {
     width: 100%;
 }
 
-.ff-submenu-bottom-menu a {
+.ff-submenu-bottom-menu .w-locales-list .w-dropdown-toggle {
+    display: none;
+}
+
+.ff-submenu-bottom-menu .w-locales-list .w-dropdown-list {
+    display: block;
+    position: static;
+    margin: 0;
+    background: none;
+}
+
+.ff-submenu-bottom-menu .w-locales-items {
+    flex-direction: column;
+    gap: 0.5rem;
     padding: 0;
-    margin-bottom: 0.4rem;
+    background: none;
 }
 
-.ff-submenu-bottom-menu a:hover {
-    background-color: transparent;
+/* title/utility/small-acc: 20px, medium, 1.3 line height. */
+.ff-submenu-bottom-menu .w-locales-item a {
+    display: block;
+    padding: 0;
+    border-radius: 0;
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: #a4a49e;
+    text-decoration: none;
+    transition: color 150ms ease;
 }
 
-/* Bit of a hack to set the mobile menu content on the main screen to be full height */
-.ff-submenu-mobile-inner {
-    height: 70vh;
-    justify-content: space-between;
-}
-
-@media (max-width: 991px) {
-    .ff-submenu-mobile-inner {
-        min-height: 70vh;
-        height: auto;
-        justify-content: space-between;
-        overflow-x: hidden;
-    }
-}
-
-.ff-mobile-menu-item .ff-mobile-menu-trigger {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.ff-mobile-menu-item .ff-arrow-icon {
-    width: 1rem;
+.ff-submenu-bottom-menu .w-locales-item a.w--current,
+.ff-submenu-bottom-menu .w-locales-item a:hover,
+.ff-submenu-bottom-menu .w-locales-item a:focus-visible {
+    color: var(--color-core-black);
 }
