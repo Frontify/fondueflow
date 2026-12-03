@@ -472,8 +472,10 @@ body.ff-submenu-open {
     transition: color 150ms ease;
 }
 
-.ff-submenu-grid .test-panel-nav-link:hover .test-panel-nav-link-description {
-    color: var(--color-core-black);
+@media (min-width: 992px) {
+    .ff-submenu-grid .test-panel-nav-link:hover .test-panel-nav-link-description {
+        color: var(--color-core-black);
+    }
 }
 
 /* The hover background sits on .test-panel-nav-link (0.5rem padding), so the link's
@@ -532,6 +534,9 @@ body.ff-submenu-open {
     height: 2px;
     background-color: var(--color-charcoal);
     border-radius: 999rem;
+    /* Morph between the burger and the close icon. It starts on tap: navbar.js toggles
+     * is-open right away on open and on close. */
+    transition: transform 220ms ease, opacity 220ms ease, top 220ms ease;
 }
 
 /* Line tops at 3px, 9px and 15px: the middle line sits on the icon's center (9px + 1px). */
@@ -1208,5 +1213,33 @@ body.ff-submenu-open {
         height: 100%;
         object-fit: cover;
         border-radius: 0.25rem;
+    }
+}
+
+/* Mobile: no hover states on the back links and list items (a tap would leave them stuck
+ * on), and the Featured block sits at the bottom of the submenu when the content is
+ * shorter than the submenu. */
+@media (max-width: 991px) {
+    .ff-navbar .breadcrumb .link-slide-underline-2::after {
+        display: none;
+    }
+
+    .ff-submenu .test-panel-nav-link:hover {
+        background-color: transparent;
+    }
+
+    .ff-submenu-panel.is-active:has(> .ff-submenu-grid) {
+        display: flex;
+        flex-direction: column;
+        min-height: 100%;
+    }
+
+    .ff-submenu-panel.is-active > .ff-submenu-grid {
+        flex: 1 0 auto;
+        grid-template-rows: auto auto 1fr;
+    }
+
+    .ff-submenu-grid > :last-child {
+        align-self: end;
     }
 }
