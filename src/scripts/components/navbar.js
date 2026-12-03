@@ -674,10 +674,17 @@ export const initNavbar = () => {
     };
 
     // Open the trigger the cursor ended up on, once it is clear that is the intent.
+    // A pending navbar item without a menu (Pricing, Login, Demo) closes the menu instead.
     const commitPendingTrigger = () => {
         const trigger = pendingTrigger;
         clearSafeZone();
-        if (trigger && isDesktop()) openMenu(trigger.dataset.menu, trigger);
+        if (!trigger || !isDesktop()) return;
+
+        if (trigger.dataset.menu) {
+            openMenu(trigger.dataset.menu, trigger);
+        } else {
+            closeMenu();
+        }
     };
 
     // Switch if the cursor rests on the pending trigger.
@@ -714,6 +721,38 @@ export const initNavbar = () => {
         } else {
             commitPendingTrigger();
         }
+    });
+
+    /*
+     * Navbar items without a menu (Pricing, Login, Demo) close the open menu on hover, like
+     * moving to another trigger switches it. The locale menu already closes it when it opens.
+     * Inside the safe zone, while heading for the menu, the close is held the same way.
+     */
+    const menuClosingItems = [
+        ...(navbarContent?.querySelectorAll('.ff-navbar-cta > *') ?? []),
+    ].filter(
+        (item) =>
+            !item.matches('.w-locales-list, .ff-navbar-burger') &&
+            !item.querySelector('.w-locales-list')
+    );
+
+    menuClosingItems.forEach((item) => {
+        item.addEventListener('mouseenter', (event) => {
+            if (!isDesktop() || !isMainSubmenuOpen()) return;
+
+            if (isInsideSafeZone(event.clientX, event.clientY) && isHeadingToMenu()) {
+                pendingTrigger = item;
+                restartPendingTimer();
+                return;
+            }
+
+            clearSafeZone();
+            closeMenu();
+        });
+
+        item.addEventListener('mouseleave', () => {
+            if (pendingTrigger === item) clearPendingTrigger();
+        });
     });
 
     // Attach event listeners to each desktop navbar trigger.
