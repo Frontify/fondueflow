@@ -612,8 +612,9 @@ export const initNavbar = () => {
 
     /*
      * Safe zone (desktop): when the cursor leaves the open menu's trigger, a five-point polygon
-     * runs from the exit point out to the navbar's bottom edge at both ends of the menu, then
-     * down to the menu's top corners. While the cursor travels inside it toward the menu,
+     * runs from the trigger's top edge above the exit point out to the navbar's bottom edge at
+     * both ends of the menu, then down to the menu's top corners. Starting at the trigger's top
+     * edge keeps the zone tall across the neighbouring triggers. While the cursor travels inside it toward the menu,
      * crossing another trigger does not switch panels. The switch still happens if the cursor
      * leaves the zone, rests on that trigger, or the zone times out.
      */
@@ -635,8 +636,9 @@ export const initNavbar = () => {
     };
 
     // Build the polygon from the cursor's exit point; points are in viewport coordinates.
-    const createSafeZone = (x, y) => {
+    const createSafeZone = (x, y, trigger) => {
         const navbarRect = navbarContent?.getBoundingClientRect();
+        const triggerRect = trigger.getBoundingClientRect();
         const menuRect = submenu.getBoundingClientRect();
         if (!navbarRect || !menuRect.width) return null;
 
@@ -646,7 +648,7 @@ export const initNavbar = () => {
         return {
             expiresAt: performance.now() + safeZoneLifetime,
             points: [
-                [x, y],
+                [x, Math.min(triggerRect.top, y)],
                 [menuRect.right, edgeY],
                 [menuRect.right, menuRect.top],
                 [menuRect.left, menuRect.top],
@@ -727,7 +729,7 @@ export const initNavbar = () => {
             if (!isDesktop() || !isMainSubmenuOpen()) return;
             if (!trigger.classList.contains('is-active')) return;
 
-            safeZone = createSafeZone(event.clientX, event.clientY);
+            safeZone = createSafeZone(event.clientX, event.clientY, trigger);
         });
 
         // Toggle the menu when the trigger is clicked.
