@@ -194,6 +194,9 @@ export const initNavbar = () => {
 
     // Close the main submenu.
     const closeMenu = () => {
+        // Drop any safe zone or held trigger switch.
+        clearSafeZone();
+
         // Clear any existing close timer.
         if (closeMenuTimer) {
             window.clearTimeout(closeMenuTimer);
@@ -607,15 +610,187 @@ export const initNavbar = () => {
         setExpandedState(breadcrumbs, true);
     };
 
+    /*
+     * Safe zone (desktop): when the cursor leaves the open menu's trigger, a five-point polygon
+     * runs from the trigger's top edge above the exit point out to the navbar's bottom edge at
+     * both ends of the menu, then down to the menu's top corners. Starting at the trigger's top
+     * edge keeps the zone tall across the neighbouring triggers. While the cursor travels inside it toward the menu,
+     * crossing another trigger does not switch panels. The switch still happens if the cursor
+     * leaves the zone, moves sideways rather than down, rests on that trigger, or the zone
+     * times out.
+     */
+    const safeZoneRestDelay = 120;
+    const safeZoneLifetime = 1000;
+    let safeZone = null;
+    let pendingTrigger = null;
+    let pendingTimer = null;
+
+    const clearPendingTrigger = () => {
+        if (pendingTimer) window.clearTimeout(pendingTimer);
+        pendingTimer = null;
+        pendingTrigger = null;
+    };
+
+    const clearSafeZone = () => {
+        safeZone = null;
+        clearPendingTrigger();
+    };
+
+    // Build the polygon from the cursor's exit point; points are in viewport coordinates.
+    const createSafeZone = (x, y, trigger) => {
+        const navbarRect = navbarContent?.getBoundingClientRect();
+        const triggerRect = trigger.getBoundingClientRect();
+        const menuRect = submenu.getBoundingClientRect();
+        if (!navbarRect || !menuRect.width) return null;
+
+        // The navbar's bottom edge, clamped so the polygon never folds over the exit point.
+        const edgeY = Math.max(navbarRect.bottom, y);
+
+        return {
+            expiresAt: performance.now() + safeZoneLifetime,
+            points: [
+                [x, Math.min(triggerRect.top, y)],
+                [menuRect.right, edgeY],
+                [menuRect.right, menuRect.top],
+                [menuRect.left, menuRect.top],
+                [menuRect.left, edgeY],
+            ],
+        };
+    };
+
+    // Ray-casting point-in-polygon test.
+    const isInsideSafeZone = (x, y) => {
+        if (!safeZone || performance.now() > safeZone.expiresAt) return false;
+        const { points } = safeZone;
+        let inside = false;
+        for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+            const [xi, yi] = points[i];
+            const [xj, yj] = points[j];
+            if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) {
+                inside = !inside;
+            }
+        }
+        return inside;
+    };
+
+    // Open the trigger the cursor ended up on, once it is clear that is the intent.
+    // A pending navbar item without a menu (Pricing, Login, Demo) closes the menu instead.
+    const commitPendingTrigger = () => {
+        const trigger = pendingTrigger;
+        clearSafeZone();
+        if (!trigger || !isDesktop()) return;
+
+        if (trigger.dataset.menu) {
+            openMenu(trigger.dataset.menu, trigger);
+        } else {
+            closeMenu();
+        }
+    };
+
+    // Switch if the cursor rests on the pending trigger.
+    const restartPendingTimer = () => {
+        if (pendingTimer) window.clearTimeout(pendingTimer);
+        pendingTimer = window.setTimeout(commitPendingTrigger, safeZoneRestDelay);
+    };
+
+    /*
+     * Recent cursor positions, to tell a move toward the menu (down) from a sideways move
+     * along the navbar. Sideways moves switch panels straight away, with no rest delay.
+     */
+    const pointerTrail = [];
+    const pointerTrailLength = 4;
+    const minDownwardRatio = 0.2;
+
+    const isHeadingToMenu = () => {
+        if (pointerTrail.length < 2) return true;
+        const [fromX, fromY] = pointerTrail[0];
+        const [toX, toY] = pointerTrail[pointerTrail.length - 1];
+        const dx = Math.abs(toX - fromX);
+        const dy = toY - fromY;
+        return dy > 0 && dy >= dx * minDownwardRatio;
+    };
+
+    document.addEventListener('mousemove', (event) => {
+        pointerTrail.push([event.clientX, event.clientY]);
+        if (pointerTrail.length > pointerTrailLength) pointerTrail.shift();
+
+        if (!pendingTrigger) return;
+
+        if (isInsideSafeZone(event.clientX, event.clientY) && isHeadingToMenu()) {
+            restartPendingTimer();
+        } else {
+            commitPendingTrigger();
+        }
+    });
+
+    /*
+     * Navbar items without a menu (Pricing, Login, Demo) close the open menu on hover, like
+     * moving to another trigger switches it. The locale menu already closes it when it opens.
+     * Inside the safe zone, while heading for the menu, the close is held the same way.
+     */
+    const menuClosingItems = [
+        ...(navbarContent?.querySelectorAll('.ff-navbar-cta > *') ?? []),
+    ].filter(
+        (item) =>
+            !item.matches('.w-locales-list, .ff-navbar-burger') &&
+            !item.querySelector('.w-locales-list')
+    );
+
+    menuClosingItems.forEach((item) => {
+        item.addEventListener('mouseenter', (event) => {
+            if (!isDesktop() || !isMainSubmenuOpen()) return;
+
+            if (isInsideSafeZone(event.clientX, event.clientY) && isHeadingToMenu()) {
+                pendingTrigger = item;
+                restartPendingTimer();
+                return;
+            }
+
+            clearSafeZone();
+            closeMenu();
+        });
+
+        item.addEventListener('mouseleave', () => {
+            if (pendingTrigger === item) clearPendingTrigger();
+        });
+    });
+
     // Attach event listeners to each desktop navbar trigger.
     triggers.forEach((trigger) => {
         // Open the menu on hover for desktop users.
-        trigger.addEventListener('mouseenter', () => {
+        trigger.addEventListener('mouseenter', (event) => {
             // Ignore hover behaviour on tablet/mobile.
             if (!isDesktop()) return;
 
+            // Crossing another trigger on the way to the open menu: hold the switch.
+            const isOtherTrigger = !trigger.classList.contains('is-active');
+            if (
+                isOtherTrigger &&
+                isMainSubmenuOpen() &&
+                isInsideSafeZone(event.clientX, event.clientY) &&
+                isHeadingToMenu()
+            ) {
+                pendingTrigger = trigger;
+                restartPendingTimer();
+                return;
+            }
+
             // Open the menu connected to this trigger.
+            clearSafeZone();
             openMenu(trigger.dataset.menu, trigger);
+        });
+
+        // Leaving the open menu's trigger starts a safe zone toward the menu.
+        trigger.addEventListener('mouseleave', (event) => {
+            if (pendingTrigger === trigger) {
+                clearPendingTrigger();
+                return;
+            }
+
+            if (!isDesktop() || !isMainSubmenuOpen()) return;
+            if (!trigger.classList.contains('is-active')) return;
+
+            safeZone = createSafeZone(event.clientX, event.clientY, trigger);
         });
 
         // Toggle the menu when the trigger is clicked.
@@ -740,6 +915,7 @@ export const initNavbar = () => {
 
     // Keep the submenu open if the cursor comes back before the close delay ends.
     submenu.addEventListener('mouseenter', () => {
+        clearSafeZone();
         if (isDesktop() && isMainSubmenuOpen()) cancelHoverClose();
     });
 
