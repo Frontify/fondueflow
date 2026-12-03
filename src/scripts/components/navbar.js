@@ -222,6 +222,10 @@ export const initNavbar = () => {
         // rather than after the panel's fade-out.
         setExpandedState(triggers, false);
 
+        // Switch the burger back from the close icon right away, not after the fade-out.
+        burger?.classList.remove('is-open');
+        burger?.setAttribute('aria-expanded', 'false');
+
         // Refresh the body overlay and scroll-lock state.
         updateBodyOverlayState();
 
@@ -826,15 +830,9 @@ export const initNavbar = () => {
         // Close any open locale menus before toggling the burger menu.
         closeLocaleMenus();
 
-        // Get the mobile submenu panel.
-        const mobilePanel = getPanelByName('mobile');
-
-        // Check whether the mobile menu is already active and open.
-        const isMobileMenuOpen =
-            mobilePanel?.classList.contains('is-active') && isMainSubmenuOpen();
-
-        // Close the mobile menu if it is already open.
-        if (isMobileMenuOpen) {
+        // Close the menu if it is open, whether it shows the main mobile list or a
+        // sub-panel (Platform, Partnerships, ...): the burger is an X in both cases.
+        if (isMainSubmenuOpen()) {
             closeMenu();
         } else {
             // Otherwise, open the mobile burger menu.
