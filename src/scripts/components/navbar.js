@@ -616,7 +616,8 @@ export const initNavbar = () => {
      * both ends of the menu, then down to the menu's top corners. Starting at the trigger's top
      * edge keeps the zone tall across the neighbouring triggers. While the cursor travels inside it toward the menu,
      * crossing another trigger does not switch panels. The switch still happens if the cursor
-     * leaves the zone, rests on that trigger, or the zone times out.
+     * leaves the zone, moves sideways rather than down, rests on that trigger, or the zone
+     * times out.
      */
     const safeZoneRestDelay = 120;
     const safeZoneLifetime = 1000;
@@ -685,10 +686,30 @@ export const initNavbar = () => {
         pendingTimer = window.setTimeout(commitPendingTrigger, safeZoneRestDelay);
     };
 
+    /*
+     * Recent cursor positions, to tell a move toward the menu (down) from a sideways move
+     * along the navbar. Sideways moves switch panels straight away, with no rest delay.
+     */
+    const pointerTrail = [];
+    const pointerTrailLength = 4;
+    const minDownwardRatio = 0.2;
+
+    const isHeadingToMenu = () => {
+        if (pointerTrail.length < 2) return true;
+        const [fromX, fromY] = pointerTrail[0];
+        const [toX, toY] = pointerTrail[pointerTrail.length - 1];
+        const dx = Math.abs(toX - fromX);
+        const dy = toY - fromY;
+        return dy > 0 && dy >= dx * minDownwardRatio;
+    };
+
     document.addEventListener('mousemove', (event) => {
+        pointerTrail.push([event.clientX, event.clientY]);
+        if (pointerTrail.length > pointerTrailLength) pointerTrail.shift();
+
         if (!pendingTrigger) return;
 
-        if (isInsideSafeZone(event.clientX, event.clientY)) {
+        if (isInsideSafeZone(event.clientX, event.clientY) && isHeadingToMenu()) {
             restartPendingTimer();
         } else {
             commitPendingTrigger();
@@ -707,7 +728,8 @@ export const initNavbar = () => {
             if (
                 isOtherTrigger &&
                 isMainSubmenuOpen() &&
-                isInsideSafeZone(event.clientX, event.clientY)
+                isInsideSafeZone(event.clientX, event.clientY) &&
+                isHeadingToMenu()
             ) {
                 pendingTrigger = trigger;
                 restartPendingTimer();
