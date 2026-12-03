@@ -260,7 +260,7 @@ body.ff-submenu-open {
 
 .ff-submenu {
     position: absolute;
-    top: calc(100% + 0.75rem);
+    top: calc(100% + 0.5rem);
     left: 0;
     right: 0;
     width: 100%;
@@ -727,7 +727,7 @@ body.ff-submenu-open {
 .w-locales-list .w-dropdown-list {
     display: none;
     position: absolute;
-    top: calc(100% + 0.75rem);
+    top: calc(100% + 0.5rem);
     right: 0;
     left: auto;
     margin-top: 1rem;
@@ -761,11 +761,11 @@ body.ff-submenu-open {
         transition: background-color 150ms ease;
     }
 
-    /* Same gap below the navbar as the main menu (0.75rem). The dropdown is positioned
+    /* Same gap below the navbar as the main menu (0.5rem, 8px). The dropdown is positioned
      * from the locale toggle, which sits 0.5rem (the navbar's padding) above the
-     * navbar's bottom edge, so offset by 0.75rem + 0.5rem. */
+     * navbar's bottom edge, so offset by 0.5rem + 0.5rem. */
     .ff-navbar-cta .w-locales-list .w-dropdown-list {
-        top: calc(100% + 1.25rem);
+        top: calc(100% + 1rem);
         margin-top: 0;
         /* Anchor the dropdown to the selector's left edge and give it a fixed width. */
         left: 0;
@@ -781,7 +781,7 @@ body.ff-submenu-open {
         left: 0;
         right: 0;
         bottom: 100%;
-        height: 1.25rem;
+        height: 1rem;
     }
 }
 
