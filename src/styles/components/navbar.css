@@ -192,10 +192,16 @@ body.ff-submenu-open {
     }
 }
 
-/* Mobile: Login (shown while the menu is open) and Demo sit 0.5rem apart; the row keeps 1rem. */
+/* Mobile: Login (shown while the menu is open) and Demo sit 0.5rem apart; the row keeps 1rem.
+ * On close, Demo keeps that spacing until Login has faded out and left the row. */
 @media (max-width: 991px) {
+    .ff-navbar-cta #loginCTA + * {
+        transition: margin-left 0s linear calc(var(--ff-navbar-close-delay, 80ms) + 260ms);
+    }
+
     body.ff-submenu-open .ff-navbar-cta #loginCTA + * {
         margin-left: -0.5rem;
+        transition: none;
     }
 }
 
@@ -424,6 +430,18 @@ body.ff-submenu-open {
     overflow: hidden;
 }
 
+/* The whole Featured card is clickable: its link (around the text) stretches over the card. */
+.ff-submenu .test-panel-link-featured-panel {
+    position: relative;
+}
+
+.ff-submenu .test-panel-link-featured-panel .link-block-9::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
 /* No extra space below the Featured card text (the link wrapping it had an 8px bottom margin). */
 .ff-submenu .test-panel-link-featured-content-wrapper .link-block-9 {
     margin-bottom: 0;
@@ -600,13 +618,32 @@ body.ff-submenu-open {
     padding-top: 1.5rem;
 }
 
+/*
+ * Mobile: Login shows only while the menu is open, and fades in and out together with the
+ * navbar's background: 260ms ease, straight away on open, and on close after the same delay
+ * (--ff-navbar-close-delay, set by navbar.js). It keeps its place until the fade-out ends.
+ */
 @media (max-width: 991px) {
     #loginCTA {
         display: none;
+        opacity: 0;
+        transition:
+            opacity 260ms ease var(--ff-navbar-close-delay, 80ms),
+            display 0s allow-discrete calc(var(--ff-navbar-close-delay, 80ms) + 260ms);
     }
 
     body.ff-submenu-open #loginCTA {
         display: flex;
+        opacity: 1;
+        transition:
+            opacity 260ms ease,
+            display 0s allow-discrete;
+    }
+
+    @starting-style {
+        body.ff-submenu-open #loginCTA {
+            opacity: 0;
+        }
     }
 }
 
