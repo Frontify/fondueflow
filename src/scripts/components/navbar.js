@@ -27,9 +27,9 @@ export const initNavbar = () => {
     const submenuTransitionDuration = 320;
 
     // Mobile menu open/close timing, after Apple's mobile global nav: the container takes
-    // half the viewport height in ms (kept to 200–400ms) and closes after an 80ms delay.
-    const getMobileMenuRate = () => Math.min(400, Math.max(200, window.innerHeight / 2));
-    const mobileMenuCloseDelay = 80;
+    // a third of the viewport height in ms (kept to 133–267ms) and closes after a 53ms delay.
+    const getMobileMenuRate = () => Math.min(267, Math.max(133, window.innerHeight / 3));
+    const mobileMenuCloseDelay = 53;
 
     // Time (0–1) at which cubic-bezier(.4, 0, .6, 1) reaches the given progress.
     const menuEaseTimeAt = (progress) => {
@@ -55,9 +55,9 @@ export const initNavbar = () => {
     };
 
     // Moving between the mobile menu and its sub-panels, after Apple's mobile global nav: the
-    // old panel fades out and moves 8px against the direction of travel over 240ms, and the new
-    // one fades in from 8px the other side over 240ms, starting 160ms in.
-    const mobilePanelSwitch = { duration: 240, delay: 160, offset: 8, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' };
+    // old panel fades out and moves 8px against the direction of travel over 160ms, and the new
+    // one fades in from 8px the other side over 160ms, starting 107ms in.
+    const mobilePanelSwitch = { duration: 160, delay: 107, offset: 8, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' };
     let mobilePanelSwitchCleanup = null;
 
     const animateMobilePanelSwitch = (fromPanel, toPanel, direction, fromBox) => {
