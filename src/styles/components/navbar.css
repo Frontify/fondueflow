@@ -52,6 +52,18 @@ body.ff-submenu-open {
     margin-top: 1rem;
 }
 
+/* Desktop: 1.5rem between the navbar and the top and side viewport edges (the page
+ * container and the mobile navbar keep 1rem). */
+@media (min-width: 992px) {
+    .ff-navbar {
+        margin-top: 1.5rem;
+    }
+
+    .ff-navbar > .ff-container {
+        width: min(100% - 3rem, var(--container-max-width, 1240px));
+    }
+}
+
 .ff-navbar-content {
     position: relative;
     display: flex;
