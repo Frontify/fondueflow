@@ -23,8 +23,8 @@ export const initNavbar = () => {
     // Get all locale/language dropdown menus and convert the NodeList into an array.
     const localeMenus = [...document.querySelectorAll('.w-locales-list')];
 
-    // Store the submenu transition duration in milliseconds.
-    const submenuTransitionDuration = 320;
+    // Desktop submenu closing transition in milliseconds (matches the clip-path in navbar.css).
+    const submenuTransitionDuration = 300;
 
     // Mobile menu open/close timing, after Apple's mobile global nav: the container takes
     // a third of the viewport height in ms (kept to 133–267ms) and closes after a 53ms delay.
@@ -625,9 +625,40 @@ export const initNavbar = () => {
     const getMenuIndex = (panel) =>
         triggers.findIndex((item) => item.dataset.menu === panel.dataset.panel);
 
+    // Desktop opening (after ramp.com): while the submenu is revealed (CSS clip-path), the
+    // panel content fades in and rises 8px.
+    const menuIntroEasing = 'cubic-bezier(0.4, 0, 0.2, 1)';
+    let menuIntroAnimations = [];
+
+    const cancelMenuIntro = () => {
+        menuIntroAnimations.forEach((animation) => animation.cancel());
+        menuIntroAnimations = [];
+    };
+
+    const animateMenuIntro = (panel) => {
+        cancelMenuIntro();
+
+        // Respect reduced-motion preferences.
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        menuIntroAnimations = [
+            panel.animate([{ opacity: 0 }, { opacity: 1 }], {
+                duration: 250,
+                easing: menuIntroEasing,
+            }),
+            panel.animate([{ transform: 'translateY(8px)' }, { transform: 'translateY(0)' }], {
+                duration: 500,
+                easing: menuIntroEasing,
+            }),
+        ];
+    };
+
     const animateMenuSwitch = (fromPanel, toPanel, fromHeight) => {
         // Finish any switch still in progress before starting a new one.
         menuSwitchCleanup?.();
+
+        // Stop the opening animation, so it doesn't fight the switch.
+        cancelMenuIntro();
 
         // Respect reduced-motion preferences.
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -700,9 +731,12 @@ export const initNavbar = () => {
         // Stop if the requested panel could not be opened.
         if (!panel) return;
 
-        // Animate when moving from one open menu to another on desktop.
+        // Animate when moving from one open menu to another on desktop, or the opening
+        // when no menu was open.
         if (wasOpen && previousPanel && previousPanel !== panel && isDesktop()) {
             animateMenuSwitch(previousPanel, panel, previousHeight);
+        } else if (!wasOpen && isDesktop()) {
+            animateMenuIntro(panel);
         }
 
         // Mark the trigger as expanded for accessibility.
