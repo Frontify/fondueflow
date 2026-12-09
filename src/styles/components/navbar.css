@@ -57,9 +57,9 @@ body.ff-submenu-open {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(240, 240, 235, 0.8);
-    backdrop-filter: blur(200px);
-    -webkit-backdrop-filter: blur(200px);
+    background: rgba(240, 240, 235, 0.75);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     transition: background-color 260ms ease;
     border-radius: 0.5rem;
     /* Mobile (Figma navi-header): 0.5rem above and below, 1rem at the sides. */
