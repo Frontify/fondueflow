@@ -430,9 +430,23 @@ body.ff-submenu-open {
     overflow: hidden;
 }
 
+/* Featured card body copy: dark-60 by default, core-white while the card is hovered. */
+@media (min-width: 992px) {
+    .ff-submenu .test-panel-link-featured-text {
+        color: var(--color-dark-60);
+        transition: color 400ms ease;
+    }
+
+    .ff-submenu .test-panel-link-featured-panel:hover .test-panel-link-featured-text {
+        color: var(--color-core-white);
+    }
+}
+
 /* The whole Featured card is clickable: its link (around the text) stretches over the card. */
 .ff-submenu .test-panel-link-featured-panel {
     position: relative;
+    /* Fade the hover background (core-black to grey-90) like the menu list items. */
+    transition: background-color 450ms ease;
 }
 
 .ff-submenu .test-panel-link-featured-panel .link-block-9::after {
@@ -480,14 +494,14 @@ body.ff-submenu-open {
 
 /* Fade the menu list item hover background in and out. */
 .ff-submenu-grid .test-panel-nav-link {
-    transition: background-color 150ms ease;
+    transition: background-color 450ms ease;
 }
 
 /* Description text turns core-black on hover. */
 .ff-submenu-grid .test-panel-nav-link-description {
     /* 0.125rem below the title (the wrapper is display: block, so its gap doesn't apply). */
     margin-top: 0.125rem;
-    transition: color 150ms ease;
+    transition: color 450ms ease;
 }
 
 @media (min-width: 992px) {
