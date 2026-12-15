@@ -168,6 +168,33 @@ export const initNavbar = () => {
         }, hoverCloseDelay);
     };
 
+    // Delay before a desktop navbar item reacts to hover (hover intent), so brushing past
+    // an item on the way somewhere else doesn't open (or close) a menu.
+    const hoverOpenDelay = 100;
+
+    // Store the pending hover timeout and the item it belongs to.
+    let hoverOpenTimer = null;
+    let hoverOpenTarget = null;
+
+    // Cancel a pending hover action, optionally only if it belongs to the given item.
+    const cancelHoverOpen = (target = null) => {
+        if (target && target !== hoverOpenTarget) return;
+        if (hoverOpenTimer) window.clearTimeout(hoverOpenTimer);
+        hoverOpenTimer = null;
+        hoverOpenTarget = null;
+    };
+
+    // Run a hover action after the delay, replacing any pending one.
+    const scheduleHoverOpen = (target, action) => {
+        cancelHoverOpen();
+        hoverOpenTarget = target;
+        hoverOpenTimer = window.setTimeout(() => {
+            hoverOpenTimer = null;
+            hoverOpenTarget = null;
+            action();
+        }, hoverOpenDelay);
+    };
+
     // Stop running the function if the submenu element does not exist.
     if (!submenu) return;
 
@@ -903,12 +930,14 @@ export const initNavbar = () => {
                 return;
             }
 
+            // Close the menu once the cursor has rested on the item.
             clearSafeZone();
-            closeMenu();
+            scheduleHoverOpen(item, closeMenu);
         });
 
         item.addEventListener('mouseleave', () => {
             if (pendingTrigger === item) clearPendingTrigger();
+            cancelHoverOpen(item);
         });
     });
 
@@ -932,13 +961,16 @@ export const initNavbar = () => {
                 return;
             }
 
-            // Open the menu connected to this trigger.
+            // Open the menu connected to this trigger, once the cursor has rested on it.
             clearSafeZone();
-            openMenu(trigger.dataset.menu, trigger);
+            scheduleHoverOpen(trigger, () => openMenu(trigger.dataset.menu, trigger));
         });
 
         // Leaving the open menu's trigger starts a safe zone toward the menu.
         trigger.addEventListener('mouseleave', (event) => {
+            // Leaving before the hover delay ends: don't open the menu.
+            cancelHoverOpen(trigger);
+
             if (pendingTrigger === trigger) {
                 clearPendingTrigger();
                 return;
@@ -954,6 +986,9 @@ export const initNavbar = () => {
         trigger.addEventListener('click', (event) => {
             // Prevent the click from bubbling to the document click handler.
             event.stopPropagation();
+
+            // A click acts straight away; drop the pending hover action.
+            cancelHoverOpen();
 
             // Get the menu name from the trigger's data-menu attribute.
             const menuName = trigger.dataset.menu;
@@ -1028,9 +1063,16 @@ export const initNavbar = () => {
         // Open the locale menu on hover for desktop users.
         menu.addEventListener('mouseenter', () => {
             // Only use hover behaviour on desktop.
-            if (isDesktop()) {
-                openLocaleMenu(menu);
+            if (!isDesktop()) return;
+
+            // Already open (the cursor came back): just keep it open.
+            if (menu.classList.contains('is-active')) {
+                cancelHoverClose();
+                return;
             }
+
+            // Open once the cursor has rested on the selector.
+            scheduleHoverOpen(menu, () => openLocaleMenu(menu));
         });
 
         // Close the locale menu when the cursor leaves it on desktop,
@@ -1038,6 +1080,9 @@ export const initNavbar = () => {
         menu.addEventListener('mouseleave', () => {
             // Only use hover behaviour on desktop.
             if (!isDesktop()) return;
+
+            // Leaving before the hover delay ends: don't open the menu.
+            cancelHoverOpen(menu);
 
             // Close the menu (after the delay) if it is open.
             if (menu.classList.contains('is-active')) {
@@ -1052,6 +1097,9 @@ export const initNavbar = () => {
 
             // Prevent the click from bubbling to the document click handler.
             event.stopPropagation();
+
+            // A click acts straight away; drop the pending hover action.
+            cancelHoverOpen();
 
             // Toggle this locale menu open or closed.
             toggleLocaleMenu(menu);
