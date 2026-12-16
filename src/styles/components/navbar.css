@@ -67,6 +67,10 @@ body.ff-submenu-open {
 
 .ff-navbar-content {
     position: relative;
+    /* The backdrop-filter makes this a stacking context, so without a z-index anything
+     * placed after it in .ff-navbar that forms its own (e.g. an element with opacity < 1)
+     * paints over the language dropdown and the menu panel and takes their hover. */
+    z-index: 1;
     display: flex;
     justify-content: space-between;
     align-items: center;
